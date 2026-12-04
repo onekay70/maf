@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/public :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Tentang - MyApp</title></head>
+<body>
+<main>
+<section class="page-head text-white py-5">
+  <div class="container">
+    <h1 class="fw-bold mb-1">Tentang Kami</h1>
+    <p class="mb-0 opacity-75">Kenali visi, misi dan nilai kami.</p>
+  </div>
+</section>
+<section class="container py-5">
+  <div class="row align-items-center g-5">
+    <div class="col-lg-6">
+      <img class="img-fluid rounded-4 shadow" src="https://picsum.photos/seed/tentang/700/500" alt="Pasukan kami" loading="lazy">
+    </div>
+    <div class="col-lg-6">
+      <h2 class="fw-bold mb-3">Siapa kami</h2>
+      <p class="text-secondary">MyApp ialah portal yang menghimpunkan perkhidmatan, maklumat dan pengurusan akaun dalam satu tempat yang mudah diakses.</p>
+      <p class="text-secondary">Kami membina portal ini supaya pengguna dapat bekerja dengan lebih pantas, manakala pentadbir mempunyai kawalan penuh ke atas pengguna, peranan dan capaian.</p>
+    </div>
+  </div>
+</section>
+
+<section class="py-5 bg-body-tertiary">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4"><div class="card h-100"><div class="card-body p-4">
+        <div class="icon-box rounded-3 d-flex align-items-center justify-content-center bg-primary-subtle text-primary mb-3"><i class="bi bi-eye"></i></div>
+        <h5>Visi</h5><p class="text-secondary mb-0">Menjadi portal rujukan yang dipercayai dan mudah digunakan oleh semua.</p>
+      </div></div></div>
+      <div class="col-md-4"><div class="card h-100"><div class="card-body p-4">
+        <div class="icon-box rounded-3 d-flex align-items-center justify-content-center bg-success-subtle text-success mb-3"><i class="bi bi-bullseye"></i></div>
+        <h5>Misi</h5><p class="text-secondary mb-0">Menyediakan perkhidmatan digital yang pantas, selamat dan telus.</p>
+      </div></div></div>
+      <div class="col-md-4"><div class="card h-100"><div class="card-body p-4">
+        <div class="icon-box rounded-3 d-flex align-items-center justify-content-center bg-warning-subtle text-warning mb-3"><i class="bi bi-heart"></i></div>
+        <h5>Nilai</h5><p class="text-secondary mb-0">Integriti, kerjasama dan penambahbaikan berterusan.</p>
+      </div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="card"><div class="card-body p-4">
+    <h4 class="fw-bold mb-3">Hubungi kami</h4>
+    <div class="row g-3">
+      <div class="col-md-4"><i class="bi bi-envelope text-primary me-2"></i>info@contoh.com</div>
+      <div class="col-md-4"><i class="bi bi-telephone text-primary me-2"></i>03-1234 5678</div>
+      <div class="col-md-4"><i class="bi bi-geo-alt text-primary me-2"></i>Kuala Lumpur, Malaysia</div>
+    </div>
+  </div></div>
+</section>
+
+</main>
+</body>
+</html>

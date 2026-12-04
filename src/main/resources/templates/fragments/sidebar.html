@@ -1,0 +1,32 @@
+<aside xmlns:th="http://www.thymeleaf.org" th:fragment="sidebar"
+       class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+  <div class="sidebar-brand">
+    <a th:href="@{/dashboard}" class="brand-link"><span class="brand-text fw-light">MyApp Admin</span></a>
+  </div>
+  <div class="sidebar-wrapper">
+    <nav class="mt-2">
+      <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu" data-accordion="false">
+        <li class="nav-item" th:each="m : ${menu}"
+            th:classappend="${m.active and m.hasChildren()} ? 'menu-open'">
+          <a class="nav-link" th:classappend="${m.active} ? 'active'"
+             th:href="${m.hasChildren() or m.url == null} ? '#' : @{${m.url}}">
+            <i class="nav-icon" th:classappend="${m.ikon}"></i>
+            <p>
+              <span th:text="${m.label}">Menu</span>
+              <i class="nav-arrow bi bi-chevron-right" th:if="${m.hasChildren()}"></i>
+            </p>
+          </a>
+          <ul class="nav nav-treeview" th:if="${m.hasChildren()}">
+            <li class="nav-item" th:each="c : ${m.children}">
+              <a class="nav-link" th:classappend="${c.active} ? 'active'"
+                 th:href="${c.url == null} ? '#' : @{${c.url}}">
+                <i class="nav-icon" th:classappend="${c.ikon}"></i>
+                <p th:text="${c.label}">Submenu</p>
+              </a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</aside>

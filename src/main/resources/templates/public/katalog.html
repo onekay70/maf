@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/public :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Katalog - MyApp</title></head>
+<body>
+<main>
+<section class="page-head text-white py-5">
+  <div class="container">
+    <h1 class="fw-bold mb-1">Katalog</h1>
+    <p class="mb-0 opacity-75">Galeri imej mengikut kategori.</p>
+  </div>
+</section>
+<section class="container py-5">
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn btn-sm" th:classappend="${kategori == ''} ? 'btn-primary' : 'btn-outline-primary'" th:href="@{/katalog}">Semua</a>
+    <a class="btn btn-sm" th:each="c : ${kategoriList}"
+       th:classappend="${kategori == c} ? 'btn-primary' : 'btn-outline-primary'"
+       th:href="@{/katalog(kategori=${c})}" th:text="${c}">Kategori</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-6 col-lg-4" th:each="k : ${items}">
+      <div class="card card-hover h-100 overflow-hidden cat-card" role="button"
+           th:attr="data-tajuk=${k.tajuk}, data-ket=${k.keterangan}, data-img=${k.imejUrl}, data-kat=${k.kategori}">
+        <img class="thumb" th:src="${k.imejUrl}" th:alt="${k.tajuk}" loading="lazy">
+        <div class="card-body">
+          <span class="badge text-bg-primary mb-2" th:text="${k.kategori}">Kategori</span>
+          <h6 class="mb-1" th:text="${k.tajuk}">Tajuk</h6>
+          <small class="text-secondary" th:text="${k.keterangan}">Keterangan</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-12" th:if="${items.isEmpty()}">
+      <div class="alert alert-secondary mb-0">Tiada item dalam kategori ini.</div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="catModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content overflow-hidden">
+        <img id="catImg" class="img-fluid" src="" alt="">
+        <div class="modal-body">
+          <span id="catKat" class="badge text-bg-primary mb-2"></span>
+          <h5 id="catTajuk" class="mb-1"></h5>
+          <p id="catKet" class="text-secondary mb-0"></p>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const modalEl = document.getElementById('catModal');
+      const modal = new bootstrap.Modal(modalEl);
+      document.querySelectorAll('.cat-card').forEach(c => c.addEventListener('click', () => {
+        document.getElementById('catImg').src = c.dataset.img;
+        document.getElementById('catKat').textContent = c.dataset.kat;
+        document.getElementById('catTajuk').textContent = c.dataset.tajuk;
+        document.getElementById('catKet').textContent = c.dataset.ket;
+        modal.show();
+      }));
+    });
+  </script>
+</section>
+
+</main>
+</body>
+</html>

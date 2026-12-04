@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: myapp-postgres
+    environment:
+      POSTGRES_DB: myapp
+      POSTGRES_USER: myapp
+      POSTGRES_PASSWORD: myapp
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # SMTP palsu untuk pembangunan. Semua emel boleh dibaca di http://localhost:8025
+  mailpit:
+    image: axllent/mailpit
+    container_name: myapp-mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  pgdata:

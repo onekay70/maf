@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ms" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, content)">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:replace="${title}">App</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<div class="app-wrapper">
+
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button"><i class="bi bi-list"></i></a>
+        </li>
+      </ul>
+      <ul class="navbar-nav ms-auto align-items-center">
+        <li class="nav-item me-3"><span class="text-secondary" th:text="${currentUser}">user</span></li>
+        <li class="nav-item">
+          <form th:action="@{/logout}" method="post" class="m-0">
+            <button class="btn btn-sm btn-outline-secondary" type="submit">Logout</button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark"
+         th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+  <main class="app-main">
+    <div class="app-content pt-3">
+      <div class="container-fluid">
+        <div th:if="${msg}" class="alert alert-success alert-dismissible fade show" role="alert">
+          <span th:text="${msg}"></span>
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${err}" class="alert alert-danger alert-dismissible fade show" role="alert">
+          <span th:text="${err}"></span>
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:replace="${content}"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <strong>MyApp</strong> &mdash; Spring Boot 4.2 + AdminLTE 4
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@4/dist/js/adminlte.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htmx.org@2/dist/htmx.min.js"></script>
+</body>
+</html>

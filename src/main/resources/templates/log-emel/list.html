@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Log Emel</title></head>
+<body>
+<section>
+  <h3 class="mb-3">Log Emel</h3>
+  <div class="card">
+    <div class="card-header">
+      <div th:replace="~{fragments/common :: search(${base}, ${q})}"></div>
+    </div>
+    <div class="card-body p-0 table-responsive">
+      <table class="table table-striped table-hover table-sm mb-0 align-middle">
+        <thead><tr><th>ID</th><th>Tarikh</th><th>Kepada</th><th>Subjek</th><th>Jenis</th><th>Status</th><th>Ralat</th><th>Oleh</th></tr></thead>
+        <tbody>
+          <tr th:each="e : ${page.content}">
+            <td th:text="${e.id}"></td>
+            <td class="text-nowrap" th:text="${#temporals.format(e.tarikh, 'dd/MM/yyyy HH:mm:ss')}"></td>
+            <td th:text="${e.kepada}"></td>
+            <td th:text="${e.subjek}"></td>
+            <td><span class="badge text-bg-secondary" th:text="${e.jenis}"></span></td>
+            <td><span class="badge" th:text="${e.status}"
+              th:classappend="${e.status == 'BERJAYA'} ? 'text-bg-success' : (${e.status == 'GAGAL'} ? 'text-bg-danger' : 'text-bg-warning')"></span></td>
+            <td class="small text-break" style="max-width:320px" th:text="${e.ralat}"></td>
+            <td th:text="${e.pengguna}"></td>
+          </tr>
+          <tr th:if="${page.empty}"><td colspan="8" class="text-center text-muted py-4">Tiada rekod.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card-footer">
+      <div th:replace="~{fragments/common :: pager(${page}, ${base}, ${q})}"></div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

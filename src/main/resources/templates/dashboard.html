@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Laman Utama</title></head>
+<body>
+<section>
+  <style>
+    .portal-hero { background: linear-gradient(135deg, var(--bs-primary) 0%, #0a58ca 100%); border: 0; }
+    .portal-tile { transition: transform .15s ease, box-shadow .15s ease; }
+    .portal-tile:hover { transform: translateY(-3px); box-shadow: var(--bs-box-shadow); }
+    .portal-icon { width: 46px; height: 46px; flex: 0 0 46px; font-size: 1.35rem; }
+  </style>
+
+  <!-- Hero + carian -->
+  <div class="card portal-hero text-white mb-4">
+    <div class="card-body p-4 p-lg-5">
+      <div class="row align-items-center g-3">
+        <div class="col-lg-7">
+          <div class="small opacity-75" th:text="${tarikh}">Sabtu, 5 Disember 2026</div>
+          <h2 class="fw-bold mb-1"><span th:text="${salam}">Selamat pagi</span>, <span th:text="${nama}">Nama</span></h2>
+          <p class="mb-0 opacity-75">Pilih modul di bawah untuk mula bekerja.</p>
+        </div>
+        <div class="col-lg-5">
+          <div class="input-group input-group-lg">
+            <span class="input-group-text bg-body border-0"><i class="bi bi-search"></i></span>
+            <input id="portalSearch" type="search" class="form-control border-0" placeholder="Cari modul..." autocomplete="off">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Modul -->
+    <div class="col-xl-8">
+      <th:block th:each="g : ${menu}" th:if="${g.hasChildren()}">
+        <div class="portal-group">
+          <h5 class="mb-3 mt-1 d-flex align-items-center gap-2">
+            <i th:class="${g.ikon}"></i><span th:text="${g.label}">Kumpulan</span>
+          </h5>
+          <div class="row row-cols-1 row-cols-sm-2 g-3 mb-4">
+            <div class="col portal-item" th:each="c : ${g.children}" th:attr="data-nama=${#strings.toLowerCase(c.label)}">
+              <a class="card portal-tile h-100 text-decoration-none" th:href="${c.url == null} ? '#' : @{${c.url}}">
+                <div class="card-body d-flex align-items-center gap-3">
+                  <span class="portal-icon rounded-3 d-flex align-items-center justify-content-center bg-primary-subtle text-primary">
+                    <i th:class="${c.ikon}"></i>
+                  </span>
+                  <div class="flex-grow-1">
+                    <div class="fw-semibold text-body" th:text="${c.label}">Modul</div>
+                    <small class="text-secondary" th:text="${g.label}">Kumpulan</small>
+                  </div>
+                  <i class="bi bi-chevron-right text-secondary"></i>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </th:block>
+      <div id="portalEmpty" class="alert alert-secondary d-none">Tiada modul sepadan dengan carian.</div>
+    </div>
+
+    <!-- Panel kanan -->
+    <div class="col-xl-4">
+      <div class="card mb-4">
+        <div class="card-body">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="portal-icon rounded-circle d-flex align-items-center justify-content-center bg-primary text-white">
+              <i class="bi bi-person-fill"></i>
+            </span>
+            <div>
+              <div class="fw-semibold" th:text="${nama}">Nama</div>
+              <small class="text-secondary" th:text="${noPengenalan}">ID</small>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap gap-1">
+            <span class="badge text-bg-info" th:each="r : ${roles}" th:text="${r}">ROLE</span>
+          </div>
+        </div>
+      </div>
+
+      <th:block th:if="${isAdmin}">
+        <div class="row g-3 mb-4">
+          <div class="col-4">
+            <div class="card text-center h-100"><div class="card-body py-3">
+              <div class="fs-3 fw-bold text-primary" th:text="${penggunaCount}">0</div><small class="text-secondary">Pengguna</small>
+            </div></div>
+          </div>
+          <div class="col-4">
+            <div class="card text-center h-100"><div class="card-body py-3">
+              <div class="fs-3 fw-bold text-success" th:text="${perananCount}">0</div><small class="text-secondary">Peranan</small>
+            </div></div>
+          </div>
+          <div class="col-4">
+            <div class="card text-center h-100"><div class="card-body py-3">
+              <div class="fs-3 fw-bold text-warning" th:text="${modulCount}">0</div><small class="text-secondary">Modul</small>
+            </div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h6 class="card-title mb-0">Pengguna mengikut peranan</h6></div>
+          <div class="card-body">
+            <div style="position: relative; height: 240px;"><canvas id="roleChart"></canvas></div>
+          </div>
+        </div>
+      </th:block>
+    </div>
+  </div>
+
+  <script>
+    const box = document.getElementById('portalSearch');
+    box.addEventListener('input', () => {
+      const q = box.value.trim().toLowerCase();
+      let shown = 0;
+      document.querySelectorAll('.portal-item').forEach(el => {
+        const ok = el.dataset.nama.includes(q);
+        el.classList.toggle('d-none', !ok);
+        if (ok) shown++;
+      });
+      document.querySelectorAll('.portal-group').forEach(g => {
+        g.classList.toggle('d-none', !g.querySelector('.portal-item:not(.d-none)'));
+      });
+      document.getElementById('portalEmpty').classList.toggle('d-none', shown > 0);
+    });
+  </script>
+
+  <th:block th:if="${isAdmin}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script th:inline="javascript">
+      new Chart(document.getElementById('roleChart'), {
+        type: 'doughnut',
+        data: { labels: /*[[${labels}]]*/ [], datasets: [{ data: /*[[${data}]]*/ [] }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+    </script>
+  </th:block>
+</section>
+</body>
+</html>

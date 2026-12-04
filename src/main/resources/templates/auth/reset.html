@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ms" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tetapkan Kata Laluan</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body class="login-page bg-body-secondary">
+<div class="login-box">
+  <div class="text-center mb-3">
+    <a th:href="@{/}" class="h2 text-decoration-none"><i class="bi bi-grid-1x2-fill text-primary me-2"></i>MyApp</a>
+  </div>
+  <div class="card card-outline card-primary">
+    <div class="card-body login-card-body">
+      <div th:unless="${valid}">
+        <div class="alert alert-danger">Pautan tidak sah atau telah tamat tempoh.</div>
+        <a th:href="@{/lupa-kata-laluan}" class="btn btn-primary w-100">Minta pautan baharu</a>
+      </div>
+      <div th:if="${valid}">
+        <p class="login-box-msg">Tetapkan kata laluan baharu</p>
+        <form th:action="@{/reset-kata-laluan}" th:object="${form}" method="post" novalidate>
+          <input type="hidden" th:field="*{token}">
+        <div class="mb-3">
+          <label class="form-label">Kata Laluan Baharu (min. 8 aksara)</label>
+          <input type="password" th:field="*{kataLaluan}" class="form-control" th:errorclass="is-invalid" placeholder="" autocomplete="new-password">
+          <div class="invalid-feedback" th:errors="*{kataLaluan}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Sahkan Kata Laluan</label>
+          <input type="password" th:field="*{sahkanKataLaluan}" class="form-control" th:errorclass="is-invalid" placeholder="" autocomplete="new-password">
+          <div class="invalid-feedback" th:errors="*{sahkanKataLaluan}"></div>
+        </div>
+          <button type="submit" class="btn btn-primary w-100">Simpan</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="text-center mt-3"><a th:href="@{/}" class="text-secondary small"><i class="bi bi-arrow-left"></i> Kembali ke laman utama</a></div>
+</div>
+</body>
+</html>

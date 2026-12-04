@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Jejak Audit</title></head>
+<body>
+<section>
+  <h3 class="mb-3">Jejak Audit</h3>
+  <div class="card">
+    <div class="card-header">
+      <div th:replace="~{fragments/common :: search(${base}, ${q})}"></div>
+    </div>
+    <div class="card-body p-0 table-responsive">
+      <table class="table table-striped table-hover table-sm mb-0 align-middle">
+        <thead><tr><th>ID</th><th>Tarikh</th><th>Pengguna</th><th>Tindakan</th><th>Entiti</th><th>ID Entiti</th><th>Butiran</th><th>IP</th></tr></thead>
+        <tbody>
+          <tr th:each="e : ${page.content}">
+            <td th:text="${e.id}"></td>
+            <td class="text-nowrap" th:text="${#temporals.format(e.tarikh, 'dd/MM/yyyy HH:mm:ss')}"></td>
+            <td th:text="${e.pengguna}"></td>
+            <td><span class="badge" th:text="${e.tindakan}"
+              th:classappend="${e.tindakan == 'CREATE'} ? 'text-bg-success' : (${e.tindakan == 'UPDATE'} ? 'text-bg-warning' : (${e.tindakan == 'DELETE' or e.tindakan == 'LOGIN_GAGAL'} ? 'text-bg-danger' : 'text-bg-info'))"></span></td>
+            <td th:text="${e.entiti}"></td>
+            <td th:text="${e.idEntiti}"></td>
+            <td class="small text-break" style="max-width:420px" th:text="${e.butiran}"></td>
+            <td th:text="${e.alamatIp}"></td>
+          </tr>
+          <tr th:if="${page.empty}"><td colspan="8" class="text-center text-muted py-4">Tiada rekod.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card-footer">
+      <div th:replace="~{fragments/common :: pager(${page}, ${base}, ${q})}"></div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

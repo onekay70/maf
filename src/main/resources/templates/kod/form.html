@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title th:text="(${form.id == null} ? 'Tambah Kod ' : 'Edit Kod ') + ${jenis.label}">Borang</title></head>
+<body>
+<section>
+  <h3 class="mb-3" th:text="(${form.id == null} ? 'Tambah Kod ' : 'Edit Kod ') + ${jenis.label}">Borang</h3>
+  <div class="card">
+    <form th:action="@{${base}}" th:object="${form}" method="post">
+      <div class="card-body">
+        <input type="hidden" th:field="*{id}">
+        <div class="mb-3">
+          <label class="form-label">Kod</label>
+          <input type="text" th:field="*{kod}" class="form-control" th:errorclass="is-invalid">
+          <div class="invalid-feedback" th:errors="*{kod}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Keterangan</label>
+          <input type="text" th:field="*{keterangan}" class="form-control" th:errorclass="is-invalid">
+          <div class="invalid-feedback" th:errors="*{keterangan}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Turutan</label>
+          <input type="number" th:field="*{turutan}" class="form-control" th:errorclass="is-invalid">
+          <div class="invalid-feedback" th:errors="*{turutan}"></div>
+        </div>
+        <div class="form-check mb-3">
+          <input type="checkbox" th:field="*{flagAktif}" class="form-check-input">
+          <label class="form-check-label" th:for="${#ids.prev('flagAktif')}">Aktif</label>
+        </div>
+      </div>
+      <div class="card-footer">
+        <button type="submit" class="btn btn-primary">Simpan</button>
+        <a th:href="@{${base}}" class="btn btn-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</section>
+</body>
+</html>

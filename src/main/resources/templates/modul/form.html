@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title th:text="${form.id == null} ? 'Tambah Modul' : 'Edit Modul'">Borang</title></head>
+<body>
+<section>
+  <h3 class="mb-3" th:text="${form.id == null} ? 'Tambah Modul' : 'Edit Modul'">Borang</h3>
+  <div class="card">
+    <form th:action="@{${base}}" th:object="${form}" method="post">
+      <div class="card-body">
+        <input type="hidden" th:field="*{id}">
+        <div class="mb-3">
+          <label class="form-label">Kod</label>
+          <input type="text" th:field="*{kod}" class="form-control" th:errorclass="is-invalid">
+          <div class="invalid-feedback" th:errors="*{kod}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Keterangan</label>
+          <input type="text" th:field="*{keterangan}" class="form-control" th:errorclass="is-invalid">
+          <div class="invalid-feedback" th:errors="*{keterangan}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Susunan</label>
+          <input type="number" th:field="*{susunan}" class="form-control" th:errorclass="is-invalid">
+          <div class="invalid-feedback" th:errors="*{susunan}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Modul Induk (ID Modul)</label>
+          <select th:field="*{idModul}" class="form-select" th:errorclass="is-invalid"><option value="">-- Tiada --</option><option th:each="o : ${modulList}" th:value="${o.id}" th:text="${o.kod + ' - ' + o.keterangan}"></option></select>
+          <div class="invalid-feedback" th:errors="*{idModul}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">URL <small class="text-muted">(kosongkan untuk modul kumpulan)</small></label>
+          <input type="text" th:field="*{url}" class="form-control" th:errorclass="is-invalid">
+          <div class="invalid-feedback" th:errors="*{url}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Ikon <small class="text-muted">(contoh: bi bi-people)</small></label>
+          <input type="text" th:field="*{ikon}" class="form-control" th:errorclass="is-invalid">
+          <div class="invalid-feedback" th:errors="*{ikon}"></div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <button type="submit" class="btn btn-primary">Simpan</button>
+        <a th:href="@{${base}}" class="btn btn-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/public :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Utama - MyApp</title></head>
+<body>
+<main>
+
+<section class="hero text-white">
+  <div class="container py-5">
+    <div class="row align-items-center g-5 py-lg-4">
+      <div class="col-lg-6">
+        <span class="badge text-bg-light text-primary mb-3"><i class="bi bi-stars"></i> Portal Rasmi</span>
+        <h1 class="display-4 fw-bold mb-3">Satu portal untuk semua keperluan anda</h1>
+        <p class="lead opacity-75 mb-4">Akses perkhidmatan, semak maklumat terkini dan urus akaun anda dengan mudah, pantas dan selamat.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <th:block th:if="${currentUser == null}">
+            <a class="btn btn-light btn-lg text-primary fw-semibold" th:href="@{/daftar}">Daftar Sekarang</a>
+            <a class="btn btn-outline-light btn-lg" th:href="@{/login}">Log Masuk</a>
+          </th:block>
+          <a th:if="${currentUser != null}" class="btn btn-light btn-lg text-primary fw-semibold" th:href="@{/dashboard}">
+            <i class="bi bi-speedometer2"></i> Ke Dashboard
+          </a>
+        </div>
+        <div class="d-flex gap-4 mt-5">
+          <div><div class="fs-3 fw-bold">24/7</div><small class="opacity-75">Akses sepanjang masa</small></div>
+          <div><div class="fs-3 fw-bold">100%</div><small class="opacity-75">Dalam talian</small></div>
+          <div><div class="fs-3 fw-bold">Selamat</div><small class="opacity-75">Data terlindung</small></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <img class="img-fluid rounded-4 shadow-lg" src="https://picsum.photos/seed/portal-hero/720/520" alt="Portal">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="text-center mb-5">
+    <h2 class="fw-bold">Kenapa pilih portal ini?</h2>
+    <p class="text-secondary mb-0">Direka untuk memudahkan urusan harian anda.</p>
+  </div>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card h-100 card-hover"><div class="card-body p-4">
+        <div class="icon-box rounded-3 d-flex align-items-center justify-content-center bg-primary-subtle text-primary mb-3"><i class="bi bi-lightning-charge"></i></div>
+        <h5>Pantas</h5><p class="text-secondary mb-0">Capai modul dan maklumat penting hanya dengan beberapa klik.</p>
+      </div></div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100 card-hover"><div class="card-body p-4">
+        <div class="icon-box rounded-3 d-flex align-items-center justify-content-center bg-success-subtle text-success mb-3"><i class="bi bi-shield-check"></i></div>
+        <h5>Selamat</h5><p class="text-secondary mb-0">Kawalan capaian berasaskan peranan memastikan data sentiasa terlindung.</p>
+      </div></div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100 card-hover"><div class="card-body p-4">
+        <div class="icon-box rounded-3 d-flex align-items-center justify-content-center bg-warning-subtle text-warning mb-3"><i class="bi bi-phone"></i></div>
+        <h5>Mesra peranti</h5><p class="text-secondary mb-0">Reka bentuk responsif yang sesuai di komputer, tablet dan telefon.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5 bg-body-tertiary">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div><h2 class="fw-bold mb-1">Katalog</h2><p class="text-secondary mb-0">Pilihan galeri terkini.</p></div>
+      <a class="btn btn-outline-primary" th:href="@{/katalog}">Lihat semua <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-4">
+      <div class="col-6 col-lg-4" th:each="k : ${katalog}">
+        <a th:href="@{/katalog(kategori=${k.kategori})}" class="card card-hover h-100 text-decoration-none overflow-hidden">
+          <img class="thumb" th:src="${k.imejUrl}" th:alt="${k.tajuk}" loading="lazy">
+          <div class="card-body">
+            <span class="badge text-bg-primary mb-2" th:text="${k.kategori}">Kategori</span>
+            <h6 class="mb-0 text-body" th:text="${k.tajuk}">Tajuk</h6>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="d-flex justify-content-between align-items-end mb-4">
+    <div><h2 class="fw-bold mb-1">Post terkini</h2><p class="text-secondary mb-0">Berita dan panduan terbaru.</p></div>
+    <a class="btn btn-outline-primary" th:href="@{/post}">Semua post <i class="bi bi-arrow-right"></i></a>
+  </div>
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-4" th:each="p : ${posts}">
+          <a th:href="@{/post/{s}(s=${p.slug})}" class="card card-hover h-100 text-decoration-none">
+            <img class="thumb-wide card-img-top" th:src="${p.imejUrl}" th:alt="${p.tajuk}" loading="lazy">
+            <div class="card-body">
+              <div class="small text-secondary mb-1">
+                <i class="bi bi-calendar3"></i> <span th:text="${#temporals.format(p.tarikhTerbit, 'dd/MM/yyyy')}">01/01/2026</span>
+                &middot; <span th:text="${p.penulis}">Penulis</span>
+              </div>
+              <h5 class="card-title text-body" th:text="${p.tajuk}">Tajuk</h5>
+              <p class="card-text text-secondary" th:text="${p.ringkasan}">Ringkasan</p>
+            </div>
+          </a>
+        </div>
+  </div>
+</section>
+
+<section class="container pb-4" th:if="${currentUser == null}">
+  <div class="hero text-white rounded-4 p-5 text-center">
+    <h2 class="fw-bold">Sedia untuk bermula?</h2>
+    <p class="opacity-75">Daftar akaun percuma dan terokai semua perkhidmatan.</p>
+    <a class="btn btn-light btn-lg text-primary fw-semibold" th:href="@{/daftar}">Daftar Akaun</a>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

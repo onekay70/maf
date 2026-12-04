@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/public :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Post - MyApp</title></head>
+<body>
+<main>
+
+<section class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <a th:href="@{/post}" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Semua post</a>
+      <h1 class="fw-bold mt-3 mb-2" th:text="${post.tajuk}">Tajuk</h1>
+      <div class="text-secondary mb-4">
+        <i class="bi bi-person"></i> <span th:text="${post.penulis}">Penulis</span>
+        &middot; <i class="bi bi-calendar3"></i> <span th:text="${#temporals.format(post.tarikhTerbit, 'dd/MM/yyyy')}">01/01/2026</span>
+      </div>
+      <img class="thumb-wide rounded-4 shadow-sm mb-4" th:src="${post.imejUrl}" th:alt="${post.tajuk}">
+      <p class="fs-5" th:each="p : ${perenggan}" th:text="${p}">Perenggan</p>
+    </div>
+  </div>
+</section>
+
+<section class="container pb-5" th:if="${!lain.isEmpty()}">
+  <hr class="my-5">
+  <h4 class="fw-bold mb-4">Post lain</h4>
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-4" th:each="p : ${lain}">
+          <a th:href="@{/post/{s}(s=${p.slug})}" class="card card-hover h-100 text-decoration-none">
+            <img class="thumb-wide card-img-top" th:src="${p.imejUrl}" th:alt="${p.tajuk}" loading="lazy">
+            <div class="card-body">
+              <div class="small text-secondary mb-1">
+                <i class="bi bi-calendar3"></i> <span th:text="${#temporals.format(p.tarikhTerbit, 'dd/MM/yyyy')}">01/01/2026</span>
+                &middot; <span th:text="${p.penulis}">Penulis</span>
+              </div>
+              <h5 class="card-title text-body" th:text="${p.tajuk}">Tajuk</h5>
+              <p class="card-text text-secondary" th:text="${p.ringkasan}">Ringkasan</p>
+            </div>
+          </a>
+        </div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,6 @@
+<div xmlns:th="http://www.thymeleaf.org">
+  <th:block th:fragment="widget" th:if="${captchaOn}">
+    <div class="cf-turnstile mb-3" th:attr="data-sitekey=${captchaSiteKey}"></div>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  </th:block>
+</div>
