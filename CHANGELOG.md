@@ -5,6 +5,24 @@ Versi terbaru di atas. Setiap versi (v3 dan seterusnya) dihantar sebagai *patch*
 
 ---
 
+## v13 — Hardening production + Tetapan Sistem
+
+### Ditambah
+- **Profil `prod`** (`application-prod.yml`): cookie sesi `secure`/`httpOnly`/`SameSite=Lax`, ralat tidak membocorkan butiran, `dev-log` dimatikan, penulisan penjana dimatikan, Swagger dimatikan, penjana dan Swagger **dikunci mati** (`app.fitur.paksa-mati`).
+- **Tetapan Sistem** (`Pentadbiran › Tetapan Sistem`): suis YA/TIDAK untuk Penjana CRUD, Swagger dan Sokongan Pengguna (jadual `tetapan_sistem`, cache 30 saat, direkod dalam Jejak Audit `UBAH_TETAPAN`). Fungsi aktif hanya jika suis YA **dan** tidak dikunci oleh konfigurasi pelayan. Gagal baca DB = mati (fail-closed).
+- **ProdGuard**: dalam profil `prod`, aplikasi enggan bermula jika kunci captcha ialah kunci ujian, `dev-log` hidup, cookie tidak `secure` atau rahsia JWT lemah.
+- **Header keselamatan**: Referrer-Policy, Permissions-Policy, COOP dan CSP (lalai report-only, boleh `enforce`).
+- **Had kadar** untuk POST login, daftar, lupa/reset kata laluan, pengaktifan dan `/api/auth` (lalai 30/min/IP/laluan; 429 + Retry-After).
+- `PANDUAN-HARDENING.md`: pemboleh ubah persekitaran, cara membuka fungsi di prod, langkah CSP, SRI dan penguncian versi CDN.
+
+### Migrasi
+- `V14__tetapan_sistem.sql`.
+
+### Nota
+- SRI dan penguncian versi CDN ialah langkah manual (lihat panduan).
+- Had kadar dalam memori (setiap instans); untuk beberapa instans gunakan Redis/gateway.
+- Semak sifat `app.fitur.sokongan-laluan` supaya sepadan dengan URL skrin sokongan sebenar.
+
 ## v12 — Penjana CRUD
 
 ### Ditambah
@@ -39,14 +57,6 @@ Versi terbaru di atas. Setiap versi (v3 dan seterusnya) dihantar sebagai *patch*
 - Setiap emel direkod dalam **Log Emel** (jenis KOMUNIKASI); setiap penghantaran direkod dalam **Jejak Audit** (`HANTAR_EMEL`). Perubahan templat direkod melalui audit entiti.
 - **Swagger:** `/api/v1/emel-templat` (CRUD), `/api/v1/komunikasi/hantar` dan `/pratonton`.
 - Menu baharu: *Komunikasi* › *Hantar Emel*, *Templat Emel*.
-
-### Migrasi
-- `V12__emel_templat_dan_komunikasi.sql`.
-
-### Nota
-- Penghantaran dilakukan serentak dalam permintaan web (sesuai untuk puluhan penerima). Untuk kumpulan besar, pindahkan ke tugas latar belakang.
-- Emel sistem (pengaktifan akaun, reset kata laluan, OTP) kekal menggunakan fail templat dalam `templates/emel/` dan tidak diurus di sini.
-- Nilai pemegang tempat sentiasa di-escape; kandungan HTML ditulis oleh pentadbir dan dianggap dipercayai.
 
 ### v10.1 (tampal di bawah seksyen v10)
 - Peranan kini dibaca daripada database setiap permintaan (bukan daripada authorities sesi log masuk): peranan baharu berkuat kuasa serta-merta; peranan yang dibuang atau akaun yang dinyahaktifkan terhenti serta-merta. Swagger menggunakan peranan aktif (bukan hasRole).

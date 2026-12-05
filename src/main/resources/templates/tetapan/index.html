@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Tetapan Sistem</title></head>
+<body>
+<section>
+  <h3 class="mb-3">Tetapan Sistem</h3>
+  <div class="alert alert-info small">
+    <i class="bi bi-info-circle"></i>
+    Fungsi berikut hanya <strong>aktif</strong> jika suis di sini ialah <strong>YA</strong> dan ia
+    <strong>tidak dikunci mati</strong> oleh konfigurasi pelayan (<code>app.fitur.paksa-mati</code>).
+    Di production, Penjana CRUD dan Swagger dikunci mati secara lalai; untuk membukanya, pentadbir sistem perlu
+    mengubah konfigurasi pelayan dan memulakan semula aplikasi.
+  </div>
+
+  <form th:action="@{/admin/tetapan}" method="post">
+    <div class="card">
+      <div class="card-body p-0 table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Fungsi</th><th>Keterangan</th><th style="width:150px">Suis (DB)</th><th style="width:210px">Status sebenar</th></tr></thead>
+          <tbody>
+            <tr th:each="s : ${senarai}">
+              <td class="fw-semibold" th:text="${s.fitur.label}">Fungsi</td>
+              <td class="small text-secondary" th:text="${s.fitur.keterangan}">Keterangan</td>
+              <td>
+                <select class="form-select form-select-sm" th:name="${s.fitur.kod}" th:disabled="${s.dikunci}">
+                  <option value="YA" th:selected="${s.db}">YA</option>
+                  <option value="TIDAK" th:selected="${!s.db}">TIDAK</option>
+                </select>
+              </td>
+              <td>
+                <span class="badge text-bg-success" th:if="${s.aktif}">Aktif</span>
+                <span class="badge text-bg-secondary" th:if="${!s.aktif and !s.dikunci}">Dimatikan (suis)</span>
+                <span class="badge text-bg-danger" th:if="${s.dikunci}"><i class="bi bi-lock"></i> Dikunci mati (konfigurasi pelayan)</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-footer"><button type="submit" class="btn btn-primary">Simpan</button></div>
+    </div>
+  </form>
+</section>
+</body>
+</html>
