@@ -8,17 +8,6 @@
     <form th:action="@{${base}}" th:object="${form}" method="post">
       <div class="card-body">
         <input type="hidden" th:field="*{id}">
-
-        <!-- Dropdown berantai: akar -> induk terus. Pilihan terakhir disimpan sebagai idInduk. -->
-        <div class="mb-3" th:each="lv, st : ${levels}">
-          <label class="form-label" th:text="${lv.label}">Induk</label>
-          <select class="form-select kod-level" th:attr="data-tahap=${st.index}" th:name="${st.last} ? 'idInduk' : null"
-                  th:classappend="${st.last and #fields.hasErrors('idInduk')} ? 'is-invalid'">
-            <option value="">-- Pilih --</option>
-          </select>
-          <div class="invalid-feedback" th:if="${st.last}" th:errors="*{idInduk}"></div>
-        </div>
-
         <div class="mb-3">
           <label class="form-label">Kod</label>
           <input type="text" th:field="*{kod}" class="form-control" th:errorclass="is-invalid">
@@ -45,41 +34,6 @@
       </div>
     </form>
   </div>
-
-  <script th:inline="javascript" th:if="${!levels.isEmpty()}">
-    (function () {
-      const base = /*[[@{${base}}]]*/ '';
-      const rantai = /*[[${rantaiId}]]*/ [];
-      const sels = Array.from(document.querySelectorAll('.kod-level'));
-
-      async function muat(t, induk, pilih) {
-        const s = sels[t];
-        s.innerHTML = '<option value="">-- Pilih --</option>';
-        if (t > 0 && !induk) return;
-        const url = base + '/pilihan?tahap=' + t + (induk ? '&induk=' + induk : '');
-        const res = await fetch(url, { credentials: 'same-origin' });
-        if (!res.ok) return;
-        (await res.json()).forEach(o => {
-          const op = document.createElement('option');
-          op.value = o.id;
-          op.textContent = o.kod + ' - ' + o.keterangan;
-          if (pilih != null && String(pilih) === String(o.id)) op.selected = true;
-          s.appendChild(op);
-        });
-      }
-
-      sels.forEach((s, t) => s.addEventListener('change', async () => {
-        for (let k = t + 1; k < sels.length; k++) sels[k].innerHTML = '<option value="">-- Pilih --</option>';
-        if (t + 1 < sels.length) await muat(t + 1, s.value, null);
-      }));
-
-      (async () => {
-        for (let t = 0; t < sels.length; t++) {
-          await muat(t, t === 0 ? null : rantai[t - 1], rantai[t]);
-        }
-      })();
-    })();
-  </script>
 </section>
 </body>
 </html>

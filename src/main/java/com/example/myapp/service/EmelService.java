@@ -9,7 +9,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
-import org.springframework.web.util.HtmlUtils;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
@@ -18,9 +17,6 @@ import java.util.Map;
 @Service
 public class EmelService {
     private static final Logger log = LoggerFactory.getLogger(EmelService.class);
-    public static final String BERJAYA = "BERJAYA";
-    public static final String GAGAL = "GAGAL";
-    public static final String DILANGKAU = "DILANGKAU";
 
     private final ObjectProvider<JavaMailSender> senderProvider;
     private final TemplateEngine engine;
@@ -52,35 +48,24 @@ public class EmelService {
                 Map.of("nama", p.getNama(), "otp", otp, "minit", minit));
     }
 
-    /** Emel bebas (skrin Hantar Emel). {@code htmlBadan} dibungkus dalam reka letak jenama. */
-    public String hantarBebas(String kepada, String subjek, String htmlBadan, String oleh) {
-        if (devLog) log.info("[DEV-EMEL] kepada={} subjek={}", kepada, subjek);
-        return kirim(kepada, subjek, bungkus(htmlBadan), "MANUAL", oleh);
-    }
-
     private void hantar(Pengguna p, String subjek, String templat, String jenis, Map<String, Object> data) {
-        if (devLog) log.info("[DEV-EMEL] kepada={} subjek={} data={}", p.getEmel(), subjek, data);
-        String html;
-        try {
-            Context ctx = new Context();
-            ctx.setVariables(data);
-            html = engine.process(templat, ctx);
-        } catch (Exception e) {
-            logEmel.catat(p.getEmel(), subjek, jenis, GAGAL, "Templat: " + e.getMessage(), p.getNoPengenalan());
+        String kepada = p.getEmel();
+        String oleh = p.getNoPengenalan();
+        if (devLog) {
+            log.info("[DEV-EMEL] kepada={} subjek={} data={}", kepada, subjek, data);
+        }
+        if (!enabled) {
+            logEmel.catat(kepada, subjek, jenis, "DILANGKAU", "app.mail.enabled=false", oleh);
             return;
         }
-        kirim(p.getEmel(), subjek, html, jenis, p.getNoPengenalan());
-    }
-
-    private String kirim(String kepada, String subjek, String html, String jenis, String oleh) {
-        if (!enabled) {
-            logEmel.catat(kepada, subjek, jenis, DILANGKAU, "app.mail.enabled=false", oleh);
-            return DILANGKAU;
-        }
         try {
-            if (kepada == null || kepada.isBlank()) throw new IllegalStateException("Tiada alamat emel");
+            if (kepada == null || kepada.isBlank()) throw new IllegalStateException("Pengguna tiada alamat emel");
             JavaMailSender sender = senderProvider.getIfAvailable();
             if (sender == null) throw new IllegalStateException("JavaMailSender tidak dikonfigurasi");
+
+            Context ctx = new Context();
+            ctx.setVariables(data);
+            String html = engine.process(templat, ctx);
 
             MimeMessage msg = sender.createMimeMessage();
             MimeMessageHelper h = new MimeMessageHelper(msg, "UTF-8");
@@ -90,26 +75,10 @@ public class EmelService {
             h.setText(html, true);
             sender.send(msg);
 
-            logEmel.catat(kepada, subjek, jenis, BERJAYA, null, oleh);
-            return BERJAYA;
+            logEmel.catat(kepada, subjek, jenis, "BERJAYA", null, oleh);
         } catch (Exception e) {
             log.warn("Gagal hantar emel {} kepada {}: {}", jenis, kepada, e.getMessage());
-            logEmel.catat(kepada, subjek, jenis, GAGAL, e.getClass().getSimpleName() + ": " + e.getMessage(), oleh);
-            return GAGAL;
+            logEmel.catat(kepada, subjek, jenis, "GAGAL", e.getClass().getSimpleName() + ": " + e.getMessage(), oleh);
         }
     }
-
-    static String bungkus(String isi) {
-        return "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"></head>"
-                + "<body style=\"margin:0;padding:24px;background:#f4f6f9;font-family:Arial,Helvetica,sans-serif;color:#212529;\">"
-                + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"><tr><td align=\"center\">"
-                + "<table role=\"presentation\" width=\"560\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#ffffff;border-radius:8px;overflow:hidden;\">"
-                + "<tr><td style=\"background:#0d6efd;color:#ffffff;padding:18px 24px;font-size:20px;font-weight:bold;\">MyApp</td></tr>"
-                + "<tr><td style=\"padding:24px;line-height:1.6;\">" + isi + "</td></tr>"
-                + "<tr><td style=\"padding:16px 24px;font-size:12px;color:#6c757d;background:#f8f9fa;\">Emel ini dihantar oleh sistem MyApp.</td></tr>"
-                + "</table></td></tr></table></body></html>";
-    }
-
-    /** Pembantu untuk kegunaan luar: escape HTML. */
-    public static String esc(String s) { return HtmlUtils.htmlEscape(s == null ? "" : s); }
 }

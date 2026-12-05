@@ -1,59 +1,61 @@
 <!DOCTYPE html>
-<html th:replace="~{layout/public :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
-<head><title>Daftar Akaun - MyApp</title></head>
-<body>
-<main class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-9 col-lg-6 col-xl-5">
-      <div class="card shadow-sm">
-        <div class="card-body p-4">
-          <div class="text-center mb-4">
-            <div class="icon-box rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-2"><i class="bi bi-person-lock"></i></div>
-            <h4 class="mb-1">Daftar Akaun</h4>
-            <p class="text-secondary mb-0">Cipta akaun baharu. Pautan pengaktifan akan dihantar ke emel anda</p>
-          </div>
-          <form th:action="@{/daftar}" th:object="${form}" method="post" novalidate>
-            <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
-              <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Ralat</div>
-            </div>
-          <div class="mb-3">
-            <label class="form-label">No. Pengenalan</label>
-            <input type="text" th:field="*{noPengenalan}" class="form-control" th:errorclass="is-invalid" placeholder="cth: 900101015555">
-            <div class="invalid-feedback" th:errors="*{noPengenalan}"></div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Emel</label>
-            <input type="email" th:field="*{emel}" class="form-control" th:errorclass="is-invalid" placeholder="nama@contoh.com">
-            <div class="invalid-feedback" th:errors="*{emel}"></div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Nama Penuh</label>
-            <input type="text" th:field="*{nama}" class="form-control" th:errorclass="is-invalid" placeholder="">
-            <div class="invalid-feedback" th:errors="*{nama}"></div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">No. Telefon</label>
-            <input type="text" th:field="*{noTelefon}" class="form-control" th:errorclass="is-invalid" placeholder="cth: 0123456789">
-            <div class="invalid-feedback" th:errors="*{noTelefon}"></div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Kata Laluan (min. 8 aksara)</label>
-            <input type="password" th:field="*{kataLaluan}" class="form-control" th:errorclass="is-invalid" placeholder="" autocomplete="new-password">
-            <div class="invalid-feedback" th:errors="*{kataLaluan}"></div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Sahkan Kata Laluan</label>
-            <input type="password" th:field="*{sahkanKataLaluan}" class="form-control" th:errorclass="is-invalid" placeholder="" autocomplete="new-password">
-            <div class="invalid-feedback" th:errors="*{sahkanKataLaluan}"></div>
-          </div>
-          <div th:replace="~{fragments/captcha :: widget}"></div>
-            <button type="submit" class="btn btn-primary w-100">Daftar</button>
-          </form>
-          <p class="mt-3 mb-0 text-center small">Sudah ada akaun? <a th:href="@{/login}">Log masuk</a></p>
+<html lang="ms" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daftar Akaun</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body class="register-page bg-body-secondary">
+<div class="register-box">
+  <div class="text-center mb-3">
+    <a th:href="@{/}" class="h2 text-decoration-none"><i class="bi bi-grid-1x2-fill text-primary me-2"></i>MyApp</a>
+  </div>
+  <div class="card card-outline card-primary">
+    <div class="card-body register-card-body">
+      <p class="login-box-msg">Daftar akaun baharu</p>
+      <form th:action="@{/daftar}" th:object="${form}" method="post" novalidate>
+        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+          <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Ralat</div>
         </div>
-      </div>
+        <div class="mb-3">
+          <label class="form-label">No. Pengenalan</label>
+          <input type="text" th:field="*{noPengenalan}" class="form-control" th:errorclass="is-invalid" placeholder="cth: 900101015555">
+          <div class="invalid-feedback" th:errors="*{noPengenalan}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Emel</label>
+          <input type="email" th:field="*{emel}" class="form-control" th:errorclass="is-invalid" placeholder="nama@contoh.com">
+          <div class="invalid-feedback" th:errors="*{emel}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Nama Penuh</label>
+          <input type="text" th:field="*{nama}" class="form-control" th:errorclass="is-invalid" placeholder="">
+          <div class="invalid-feedback" th:errors="*{nama}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">No. Telefon</label>
+          <input type="text" th:field="*{noTelefon}" class="form-control" th:errorclass="is-invalid" placeholder="cth: 0123456789">
+          <div class="invalid-feedback" th:errors="*{noTelefon}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Kata Laluan (min. 8 aksara)</label>
+          <input type="password" th:field="*{kataLaluan}" class="form-control" th:errorclass="is-invalid" placeholder="" autocomplete="new-password">
+          <div class="invalid-feedback" th:errors="*{kataLaluan}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Sahkan Kata Laluan</label>
+          <input type="password" th:field="*{sahkanKataLaluan}" class="form-control" th:errorclass="is-invalid" placeholder="" autocomplete="new-password">
+          <div class="invalid-feedback" th:errors="*{sahkanKataLaluan}"></div>
+        </div>
+        <div th:replace="~{fragments/captcha :: widget}"></div>
+        <button type="submit" class="btn btn-primary w-100">Daftar</button>
+      </form>
+      <p class="mt-3 mb-0 text-center small">Sudah ada akaun? <a th:href="@{/login}">Log masuk</a></p>
     </div>
   </div>
-</main>
+  <div class="text-center mt-3"><a th:href="@{/}" class="text-secondary small"><i class="bi bi-arrow-left"></i> Kembali ke laman utama</a></div>
+</div>
 </body>
 </html>

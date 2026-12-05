@@ -1,41 +1,43 @@
 <!DOCTYPE html>
-<html th:replace="~{layout/public :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
-<head><title>Tetapkan Kata Laluan - MyApp</title></head>
-<body>
-<main class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-8 col-lg-5 col-xl-4">
-      <div class="card shadow-sm">
-        <div class="card-body p-4">
-          <div class="text-center mb-4">
-            <div class="icon-box rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-2"><i class="bi bi-person-lock"></i></div>
-            <h4 class="mb-1">Tetapkan Kata Laluan</h4>
-            <p class="text-secondary mb-0">Pilih kata laluan baharu yang kukuh</p>
-          </div>
-          <div th:unless="${valid}">
-            <div class="alert alert-danger">Pautan tidak sah atau telah tamat tempoh.</div>
-            <a th:href="@{/lupa-kata-laluan}" class="btn btn-primary w-100">Minta pautan baharu</a>
-          </div>
-          <div th:if="${valid}">
-            <form th:action="@{/reset-kata-laluan}" th:object="${form}" method="post" novalidate>
-              <input type="hidden" th:field="*{token}">
-          <div class="mb-3">
-                <label class="form-label">Kata Laluan Baharu (min. 8 aksara)</label>
-                <input type="password" th:field="*{kataLaluan}" class="form-control" th:errorclass="is-invalid" placeholder="" autocomplete="new-password">
-                <div class="invalid-feedback" th:errors="*{kataLaluan}"></div>
-              </div>
-          <div class="mb-3">
-                <label class="form-label">Sahkan Kata Laluan</label>
-                <input type="password" th:field="*{sahkanKataLaluan}" class="form-control" th:errorclass="is-invalid" placeholder="" autocomplete="new-password">
-                <div class="invalid-feedback" th:errors="*{sahkanKataLaluan}"></div>
-              </div>
-              <button type="submit" class="btn btn-primary w-100">Simpan</button>
-            </form>
-          </div>
+<html lang="ms" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tetapkan Kata Laluan</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body class="login-page bg-body-secondary">
+<div class="login-box">
+  <div class="text-center mb-3">
+    <a th:href="@{/}" class="h2 text-decoration-none"><i class="bi bi-grid-1x2-fill text-primary me-2"></i>MyApp</a>
+  </div>
+  <div class="card card-outline card-primary">
+    <div class="card-body login-card-body">
+      <div th:unless="${valid}">
+        <div class="alert alert-danger">Pautan tidak sah atau telah tamat tempoh.</div>
+        <a th:href="@{/lupa-kata-laluan}" class="btn btn-primary w-100">Minta pautan baharu</a>
+      </div>
+      <div th:if="${valid}">
+        <p class="login-box-msg">Tetapkan kata laluan baharu</p>
+        <form th:action="@{/reset-kata-laluan}" th:object="${form}" method="post" novalidate>
+          <input type="hidden" th:field="*{token}">
+        <div class="mb-3">
+          <label class="form-label">Kata Laluan Baharu (min. 8 aksara)</label>
+          <input type="password" th:field="*{kataLaluan}" class="form-control" th:errorclass="is-invalid" placeholder="" autocomplete="new-password">
+          <div class="invalid-feedback" th:errors="*{kataLaluan}"></div>
         </div>
+        <div class="mb-3">
+          <label class="form-label">Sahkan Kata Laluan</label>
+          <input type="password" th:field="*{sahkanKataLaluan}" class="form-control" th:errorclass="is-invalid" placeholder="" autocomplete="new-password">
+          <div class="invalid-feedback" th:errors="*{sahkanKataLaluan}"></div>
+        </div>
+          <button type="submit" class="btn btn-primary w-100">Simpan</button>
+        </form>
       </div>
     </div>
   </div>
-</main>
+  <div class="text-center mt-3"><a th:href="@{/}" class="text-secondary small"><i class="bi bi-arrow-left"></i> Kembali ke laman utama</a></div>
+</div>
 </body>
 </html>

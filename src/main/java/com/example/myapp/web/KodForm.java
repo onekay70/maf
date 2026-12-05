@@ -19,9 +19,6 @@ public class KodForm {
 
     private boolean flagAktif = true;
 
-    /** Id kod induk (hanya untuk jenis berhierarki: Daerah, Mukim, Bandar). */
-    private Long idInduk;
-
     public Long getId() { return id; }
     public void setId(Long v) { this.id = v; }
     public String getKod() { return kod; }
@@ -32,6 +29,4 @@ public class KodForm {
     public void setTurutan(Integer v) { this.turutan = v; }
     public boolean isFlagAktif() { return flagAktif; }
     public void setFlagAktif(boolean v) { this.flagAktif = v; }
-    public Long getIdInduk() { return idInduk; }
-    public void setIdInduk(Long v) { this.idInduk = v; }
 }

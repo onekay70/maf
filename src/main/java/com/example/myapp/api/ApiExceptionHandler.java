@@ -4,7 +4,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.authentication.DisabledException;
-import org.springframework.security.authentication.LockedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -34,12 +33,6 @@ public class ApiExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail konflik(DataIntegrityViolationException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Rekod masih digunakan atau melanggar kekangan data");
-    }
-
-    @ExceptionHandler(LockedException.class)
-    ProblemDetail terkunci(LockedException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.LOCKED,
-                "Akaun dikunci sementara kerana terlalu banyak percubaan gagal. Cuba lagi kemudian.");
     }
 
     @ExceptionHandler(DisabledException.class)
