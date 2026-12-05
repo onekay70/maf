@@ -5,9 +5,25 @@
 <section>
   <h3 class="mb-3" th:text="(${form.id == null} ? 'Tambah Kod ' : 'Edit Kod ') + ${jenis.label}">Borang</h3>
   <div class="card">
-    <form th:action="@{${base}}" th:object="${form}" method="post">
-      <div class="card-body">
+    <form th:action="@{${base}}" th:object="${form}" method="post" novalidate>
+      <div class="card-body" id="kodForm" th:attr="data-url=@{${base}}">
         <input type="hidden" th:field="*{id}">
+
+        <!-- Dropdown berantai: pilihan terakhir dihantar sebagai idInduk -->
+        <th:block th:each="a, st : ${ancestors}">
+          <div class="mb-3">
+            <label class="form-label" th:text="${a.label}">Induk</label>
+            <select class="form-select kod-anc" th:attr="data-slug=${a.slug}"
+                    th:name="${st.last} ? 'idInduk' : null"
+                    th:classappend="${st.last and #fields.hasErrors('idInduk')} ? 'is-invalid'">
+              <option value="">-- Pilih --</option>
+              <option th:each="o : ${pilihan[st.index]}" th:value="${o.id}" th:text="${o.kod + ' - ' + o.keterangan}"
+                      th:selected="${rantai != null and st.index < rantai.size() and rantai[st.index] == o.id}"></option>
+            </select>
+            <div class="invalid-feedback" th:if="${st.last}" th:errors="*{idInduk}"></div>
+          </div>
+        </th:block>
+
         <div class="mb-3">
           <label class="form-label">Kod</label>
           <input type="text" th:field="*{kod}" class="form-control" th:errorclass="is-invalid">
@@ -34,6 +50,37 @@
       </div>
     </form>
   </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var box = document.getElementById('kodForm');
+      var selects = Array.prototype.slice.call(document.querySelectorAll('.kod-anc'));
+      if (!selects.length) return;
+
+      function reset(sel) {
+        sel.innerHTML = '<option value="">-- Pilih --</option>';
+      }
+
+      selects.forEach(function (sel, i) {
+        sel.addEventListener('change', function () {
+          for (var j = i + 1; j < selects.length; j++) reset(selects[j]);
+          var next = selects[i + 1];
+          if (!next || !sel.value) return;
+          fetch(box.dataset.url + '/pilihan/' + encodeURIComponent(next.dataset.slug) + '?induk=' + encodeURIComponent(sel.value),
+                { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : []; })
+            .then(function (data) {
+              data.forEach(function (d) {
+                var o = document.createElement('option');
+                o.value = d.id;
+                o.textContent = d.kod + ' - ' + d.keterangan;
+                next.appendChild(o);
+              });
+            });
+        });
+      });
+    });
+  </script>
 </section>
 </body>
 </html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/public :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Pilih Peranan - MyApp</title></head>
+<body>
+<main class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5">
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <div class="text-center mb-4">
+            <div class="icon-box rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-2"><i class="bi bi-person-badge"></i></div>
+            <h4 class="mb-1">Pilih Peranan</h4>
+            <p class="text-secondary mb-0">Anda mempunyai lebih daripada satu peranan. Pilih satu untuk sesi ini. Anda boleh menukarnya bila-bila masa melalui menu sisi.</p>
+          </div>
+          <form th:each="p : ${perananList}" th:action="@{/peranan-aktif}" method="post" class="mb-2">
+            <input type="hidden" name="kod" th:value="${p.kod}">
+            <button type="submit" class="btn btn-outline-primary w-100 text-start py-3">
+              <div class="fw-semibold" th:text="${p.keterangan}">Peranan</div>
+              <small class="text-secondary" th:text="${p.kod}">KOD</small>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

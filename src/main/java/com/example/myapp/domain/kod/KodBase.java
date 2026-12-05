@@ -30,4 +30,8 @@ public abstract class KodBase extends Auditable {
     public void setTurutan(Integer turutan) { this.turutan = turutan; }
     public boolean isFlagAktif() { return flagAktif; }
     public void setFlagAktif(boolean flagAktif) { this.flagAktif = flagAktif; }
+
+    /** Jenis kod berinduk (Daerah, Mukim, Bandar) mengatasi dua kaedah ini. */
+    public KodBase getInduk() { return null; }
+    public void setInduk(KodBase induk) { /* tiada induk */ }
 }

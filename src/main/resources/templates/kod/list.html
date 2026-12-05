@@ -1,38 +1,40 @@
 <!DOCTYPE html>
 <html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
-<head><title th:text="'Kod ' + ${jenis.label}">Senarai</title></head>
+<head><title th:text="'Kod ' + ${jenis.label}">Kod</title></head>
 <body>
 <section>
   <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="mb-0" th:text="'Kod ' + ${jenis.label}">Senarai</h3>
+    <h3 class="mb-0" th:text="'Kod ' + ${jenis.label}">Kod</h3>
     <a th:href="@{${base} + '/new'}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah</a>
   </div>
   <div class="card">
-    <div class="card-header">
-      <div th:replace="~{fragments/common :: search(${base}, ${q})}"></div>
-    </div>
+    <div class="card-header"><div th:replace="~{fragments/common :: search(${base}, ${q})}"></div></div>
     <div class="card-body p-0 table-responsive">
       <table class="table table-striped table-hover table-sm mb-0 align-middle">
         <thead>
-          <tr><th>ID</th><th>Kod</th><th>Keterangan</th><th>Turutan</th><th>Flag Aktif</th><th:block th:replace="~{fragments/common :: auditHead}"></th:block><th></th></tr>
+          <tr>
+            <th>ID</th><th>Kod</th><th>Keterangan</th>
+            <th th:if="${jenis.berinduk}" th:text="${jenis.indukJenis.label}">Induk</th>
+            <th>Turutan</th><th>Flag Aktif</th>
+            <th:block th:replace="~{fragments/common :: auditHead}"></th:block><th></th>
+          </tr>
         </thead>
         <tbody>
           <tr th:each="e : ${page.content}">
-          <td th:text="${e.id}"></td>
-          <td th:text="${e.kod}"></td>
-          <td th:text="${e.keterangan}"></td>
-          <td th:text="${e.turutan}"></td>
-          <td><span class="badge" th:classappend="${e.flagAktif} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${e.flagAktif} ? 'Aktif' : 'Tidak Aktif'"></span></td>
-          <th:block th:replace="~{fragments/common :: auditCells(${e})}"></th:block>
-          <td th:replace="~{fragments/common :: actions(${base}, ${e.id})}"></td>
+            <td th:text="${e.id}"></td>
+            <td th:text="${e.kod}"></td>
+            <td th:text="${e.keterangan}"></td>
+            <td th:if="${jenis.berinduk}" th:text="${e.induk != null} ? ${e.induk.kod + ' - ' + e.induk.keterangan} : '-'"></td>
+            <td th:text="${e.turutan}"></td>
+            <td><span class="badge" th:classappend="${e.flagAktif} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${e.flagAktif} ? 'Aktif' : 'Tidak Aktif'"></span></td>
+            <th:block th:replace="~{fragments/common :: auditCells(${e})}"></th:block>
+            <td th:replace="~{fragments/common :: actions(${base}, ${e.id})}"></td>
           </tr>
-          <tr th:if="${page.empty}"><td colspan="10" class="text-center text-muted py-4">Tiada rekod.</td></tr>
+          <tr th:if="${page.empty}"><td colspan="12" class="text-center text-muted py-4">Tiada rekod.</td></tr>
         </tbody>
       </table>
     </div>
-    <div class="card-footer">
-      <div th:replace="~{fragments/common :: pager(${page}, ${base}, ${q})}"></div>
-    </div>
+    <div class="card-footer"><div th:replace="~{fragments/common :: pager(${page}, ${base}, ${q})}"></div></div>
   </div>
 </section>
 </body>

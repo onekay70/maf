@@ -1,27 +1,35 @@
 package com.example.myapp.config;
 
 import com.example.myapp.audit.AuditTrailService;
+import com.example.myapp.repo.CapaianModulRepository;
 import com.example.myapp.security.CaptchaLoginFilter;
 import com.example.myapp.security.MfaSuccessHandler;
+import com.example.myapp.service.ActiveRoleService;
 import com.example.myapp.service.CaptchaService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.LockedException;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
@@ -31,6 +39,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 @Configuration
 @EnableWebSecurity
@@ -53,11 +62,37 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /** Rantai 2: aplikasi web (sesi + borang + MFA + captcha + had percubaan). */
+    /**
+     * Kawalan akses /admin/** mengikut CAPAIAN MODUL bagi peranan AKTIF.
+     * Peranan aktif ADMIN sentiasa dibenarkan (jaring keselamatan supaya admin tidak terkunci keluar).
+     */
+    @Bean
+    AuthorizationManager<RequestAuthorizationContext> modulAccess(ActiveRoleService activeRole,
+                                                                  CapaianModulRepository capaianRepo) {
+        return (authSupplier, ctx) -> {
+            Authentication a = authSupplier.get();
+            if (a == null || !a.isAuthenticated() || a instanceof AnonymousAuthenticationToken) {
+                return new AuthorizationDecision(false);
+            }
+            HttpServletRequest req = ctx.getRequest();
+            Optional<String> aktif = activeRole.aktif(req.getSession(false), a);
+            if (aktif.isEmpty()) return new AuthorizationDecision(false);
+            if ("ADMIN".equals(aktif.get())) return new AuthorizationDecision(true);
+
+            String path = req.getServletPath();
+            boolean dibenarkan = capaianRepo.urlByPerananKod(aktif.get()).stream()
+                    .filter(u -> u != null && u.length() > 1)
+                    .anyMatch(u -> path.equals(u) || path.startsWith(u.endsWith("/") ? u : u + "/"));
+            return new AuthorizationDecision(dibenarkan);
+        };
+    }
+
+    /** Rantai 2: aplikasi web (sesi + borang + MFA + captcha + had percubaan + peranan aktif). */
     @Bean
     @Order(2)
     SecurityFilterChain webChain(HttpSecurity http, MfaSuccessHandler mfaSuccessHandler,
-                                 CaptchaService captcha, AuditTrailService audit) throws Exception {
+                                 CaptchaService captcha, AuditTrailService audit,
+                                 AuthorizationManager<RequestAuthorizationContext> modulAccess) throws Exception {
         AuthenticationFailureHandler failure = (req, res, ex) -> {
             String sasaran = ex instanceof DisabledException ? "/login?nyahaktif"
                     : ex instanceof LockedException ? "/login?terkunci"
@@ -72,7 +107,7 @@ public class SecurityConfig {
                         "/login", "/login/otp", "/login/otp/**", "/daftar", "/aktifkan",
                         "/lupa-kata-laluan", "/reset-kata-laluan", "/error").permitAll()
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").hasRole("ADMIN")
-                .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/admin/**").access(modulAccess)
                 .anyRequest().authenticated())
             .formLogin(f -> f
                 .loginPage("/login")

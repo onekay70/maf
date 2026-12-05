@@ -3,8 +3,9 @@ package com.example.myapp.web;
 import com.example.myapp.domain.Peranan;
 import com.example.myapp.domain.Pengguna;
 import com.example.myapp.repo.*;
+import com.example.myapp.service.ActiveRoleService;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,24 +22,26 @@ public class DashboardController {
     private final PerananRepository perananRepo;
     private final ModulRepository modulRepo;
     private final PenggunaPerananRepository ppRepo;
+    private final ActiveRoleService activeRole;
 
     public DashboardController(PenggunaRepository penggunaRepo, PerananRepository perananRepo,
-                               ModulRepository modulRepo, PenggunaPerananRepository ppRepo) {
+                               ModulRepository modulRepo, PenggunaPerananRepository ppRepo,
+                               ActiveRoleService activeRole) {
         this.penggunaRepo = penggunaRepo;
         this.perananRepo = perananRepo;
         this.modulRepo = modulRepo;
         this.ppRepo = ppRepo;
+        this.activeRole = activeRole;
     }
 
     @GetMapping("/dashboard")
-    public String home(Authentication auth, Model m) {
+    public String home(Authentication auth, HttpSession session, Model m) {
+        var aktif = activeRole.aktif(session, auth);
+        if (aktif.isEmpty() && activeRole.roles(auth).size() > 1) return "redirect:/pilih-peranan";
+
         String nama = penggunaRepo.findByNoPengenalan(auth.getName())
                 .map(Pengguna::getNama).orElse(auth.getName());
-        List<String> roles = auth.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .filter(a -> a.startsWith("ROLE_"))
-                .map(a -> a.substring(5)).toList();
-        boolean admin = roles.contains("ADMIN");
+        boolean admin = aktif.map("ADMIN"::equals).orElse(false);
 
         int h = LocalTime.now().getHour();
         String salam = h < 12 ? "Selamat pagi" : h < 14 ? "Selamat tengah hari" : h < 19 ? "Selamat petang" : "Selamat malam";
@@ -46,7 +49,7 @@ public class DashboardController {
         m.addAttribute("salam", salam);
         m.addAttribute("nama", nama);
         m.addAttribute("noPengenalan", auth.getName());
-        m.addAttribute("roles", roles);
+        m.addAttribute("roles", aktif.map(List::of).orElse(List.of()));
         m.addAttribute("isAdmin", admin);
         m.addAttribute("tarikh", LocalDate.now().format(
                 DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.forLanguageTag("ms-MY"))));

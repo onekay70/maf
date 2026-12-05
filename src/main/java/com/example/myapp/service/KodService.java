@@ -9,10 +9,13 @@ import jakarta.persistence.TypedQuery;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-@Service
+import java.util.List;
+
+/** @Repository supaya ralat JPA diterjemah kepada DataIntegrityViolationException (cth. padam induk yang masih ada anak). */
+@Repository
 @Transactional
 public class KodService {
 
@@ -58,6 +61,20 @@ public class KodService {
         return q.getSingleResult() > 0;
     }
 
+    /**
+     * Pilihan (aktif) untuk dropdown. Jenis tanpa induk: semua. Jenis berinduk: anak bagi idInduk
+     * (kosong jika idInduk null, kerana pengguna mesti pilih induk dahulu).
+     */
+    @Transactional(readOnly = true)
+    public List<KodBase> pilihan(KodJenis j, Long idInduk) {
+        if (j.isBerinduk() && idInduk == null) return List.of();
+        String jpql = "select e from " + entityName(j) + " e where e.flagAktif = true"
+                + (j.isBerinduk() ? " and e.induk.id = :ind" : "") + " order by e.turutan, e.id";
+        TypedQuery<KodBase> q = em.createQuery(jpql, KodBase.class);
+        if (j.isBerinduk()) q.setParameter("ind", idInduk);
+        return q.getResultList();
+    }
+
     public KodBase save(KodJenis j, KodForm f) {
         KodBase e;
         boolean isNew = f.getId() == null;
@@ -74,6 +91,10 @@ public class KodService {
         e.setKeterangan(f.getKeterangan());
         e.setTurutan(f.getTurutan());
         e.setFlagAktif(f.isFlagAktif());
+        if (j.isBerinduk()) {
+            if (f.getIdInduk() == null) throw new IllegalArgumentException("Induk wajib dipilih");
+            e.setInduk(get(j.getIndukJenis(), f.getIdInduk()));
+        }
         if (isNew) em.persist(e);
         return e;
     }

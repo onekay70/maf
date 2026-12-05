@@ -1,32 +1,44 @@
 package com.example.myapp.web;
 
+import com.example.myapp.repo.PerananRepository;
+import com.example.myapp.service.ActiveRoleService;
 import com.example.myapp.service.MenuService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.util.List;
+import java.util.Optional;
 
 @ControllerAdvice
 public class GlobalModelAdvice {
     private final MenuService menuService;
+    private final ActiveRoleService activeRole;
+    private final PerananRepository perananRepo;
 
-    public GlobalModelAdvice(MenuService menuService) { this.menuService = menuService; }
+    public GlobalModelAdvice(MenuService menuService, ActiveRoleService activeRole, PerananRepository perananRepo) {
+        this.menuService = menuService;
+        this.activeRole = activeRole;
+        this.perananRepo = perananRepo;
+    }
 
     @ModelAttribute
     public void globals(Authentication auth, HttpServletRequest req, Model model) {
         if (auth == null || auth instanceof AnonymousAuthenticationToken) return;
         model.addAttribute("currentUser", auth.getName());
-        List<String> roles = auth.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .filter(a -> a.startsWith("ROLE_"))
-                .map(a -> a.substring(5))
-                .toList();
+
+        List<String> roles = activeRole.roles(auth);
+        Optional<String> aktif = activeRole.aktif(req.getSession(false), auth);
+        model.addAttribute("perananAktif", aktif.orElse(null));
+        if (roles.size() > 1) {
+            model.addAttribute("perananList", perananRepo.findByKodIn(roles));
+        }
+
         String path = req.getRequestURI().substring(req.getContextPath().length());
-        model.addAttribute("menu", menuService.build(roles, path));
+        // Menu hanya mengikut peranan AKTIF supaya menu antara peranan tidak bercampur
+        model.addAttribute("menu", aktif.map(a -> menuService.build(List.of(a), path)).orElse(List.of()));
     }
 }
