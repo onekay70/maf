@@ -4,6 +4,24 @@ Semua perubahan ketara pada projek **MyApp** (Spring Boot 4.2.0 + AdminLTE 4) di
 Versi terbaru di atas. Setiap versi (v3 dan seterusnya) dihantar sebagai *patch* yang di-extract ke atas projek sedia ada.
 
 ---
+## v9 — Akses URL ikut Capaian Modul, hierarki kod, peranan aktif
+
+### Ditambah
+- **Kawalan akses URL:** `/admin/**` kini dikawal oleh **Capaian Modul** bagi **peranan aktif**. URL dibenarkan jika ia sama dengan, atau di bawah, URL modul yang peranan itu ada capaian (cth. capaian `/admin/kod/daerah` membenarkan `/admin/kod/daerah/new`). Peranan aktif **ADMIN** sentiasa dibenarkan (jaring keselamatan). Swagger (`/swagger-ui.html`, `/v3/api-docs`) kekal ADMIN sahaja; REST API kekal berasaskan JWT + peranan ADMIN.
+- **Hierarki kod:** Negeri › Daerah › Mukim dan Poskod › Bandar. Lajur `id_induk` (FK) pada `kod_daerah`, `kod_mukim`, `kod_bandar`. Borang kod memaparkan **dropdown berantai** (cth. Mukim: Negeri → Daerah); pilihan terakhir disimpan sebagai induk. Senarai kod memaparkan lajur induk. Endpoint `GET /admin/kod/{jenis}/pilihan/{ancestor}?induk=ID` dan `GET /api/v1/kod/{jenis}/pilihan`.
+- **Peranan aktif:** pengguna berbilang peranan memilih peranan selepas log masuk (`/pilih-peranan`) dan boleh menukarnya melalui dropdown di sidebar. **Menu dan akses URL hanya mengikut peranan aktif**, jadi menu antara peranan tidak bercampur. Penukaran direkod dalam audit (`TUKAR_PERANAN`).
+- API kod menyokong `idInduk`; `GET /api/v1/kod` kini memulangkan jenis beserta induknya.
+
+### Diubah
+- Dashboard (statistik dan carta ADMIN) mengikut peranan aktif.
+- `KodService` ditanda `@Repository` supaya ralat padam rekod yang masih mempunyai anak dipaparkan sebagai mesej mesra (409 di API).
+
+### Migrasi
+- `V10__hierarki_kod.sql`: lajur `id_induk` + data contoh (Negeri/Daerah/Mukim, Poskod/Bandar). Nombor V10 dipilih untuk mengelak pertembungan dengan migrasi V7–V9 lain.
+
+### Nota
+- Hubungan induk ditetapkan dalam enum `KodJenis` (parameter ke-4). Untuk menambah hubungan baharu (cth. Negara › Negeri): tambah lajur melalui migrasi, medan `induk` pada entiti, dan tukar enum.
+- "Poskod › Bandar" diikuti secara literal (induk Bandar = Poskod). Jika model sebenar anda ialah Bandar › Poskod, tukar dalam enum dan migrasi.
 
 ## v8 — Captcha ikut tema, intensiti kaca, audit beza nilai, kunci akaun, urus Katalog & Post
 
