@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Penjana CRUD</title></head>
+<body>
+<section>
+  <h3 class="mb-1">Penjana CRUD</h3>
+  <p class="text-secondary">Pilih jadual pangkalan data untuk menjana Entity, Repository, Service, Form, Controller dan skrin Thymeleaf (senarai + borang) dalam satu fail ZIP.
+     Kod yang dijana disalin ke projek, kemudian aplikasi dimulakan semula. Ia tidak aktif serta-merta dalam aplikasi yang sedang berjalan.</p>
+  <div class="card">
+    <div class="card-header">
+      <form method="get" th:action="@{/admin/penjana}" class="d-flex gap-2">
+        <input type="search" name="q" th:value="${q}" class="form-control" placeholder="Cari jadual...">
+        <button class="btn btn-outline-primary" type="submit">Cari</button>
+      </form>
+    </div>
+    <div class="card-body p-0 table-responsive">
+      <table class="table table-striped table-hover table-sm mb-0 align-middle">
+        <thead><tr><th>Jadual</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="j : ${jadual}">
+            <td th:text="${j.nama}"></td>
+            <td>
+              <span class="badge text-bg-success" th:if="${j.sudahAdaEntiti}">Entiti sudah wujud</span>
+              <span class="badge text-bg-secondary" th:unless="${j.sudahAdaEntiti}">Belum ada entiti</span>
+            </td>
+            <td class="text-end"><a class="btn btn-sm btn-primary" th:href="@{'/admin/penjana/' + ${j.nama}}"><i class="bi bi-magic"></i> Konfigurasi</a></td>
+          </tr>
+          <tr th:if="${jadual.isEmpty()}"><td colspan="3" class="text-center text-muted py-4">Tiada jadual.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</body>
+</html>

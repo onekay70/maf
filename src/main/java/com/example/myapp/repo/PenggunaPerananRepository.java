@@ -10,6 +10,7 @@ import java.util.Optional;
 
 public interface PenggunaPerananRepository extends JpaRepository<PenggunaPeranan, Long> {
     List<PenggunaPeranan> findByPenggunaId(Long penggunaId);
+    List<PenggunaPeranan> findByPerananKod(String kod);
     Optional<PenggunaPeranan> findByPenggunaIdAndPerananId(Long penggunaId, Long perananId);
     long countByPerananId(Long perananId);
     void deleteByPenggunaId(Long penggunaId);

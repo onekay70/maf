@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Konfigurasi Penjana</title></head>
+<body>
+<section>
+  <h3 class="mb-3">Penjana CRUD: <span th:text="${cfg.jadual}">jadual</span></h3>
+  <div class="alert alert-danger" th:if="${cfg.ralat != null}" th:text="${cfg.ralat}"></div>
+  <div class="alert alert-danger" th:if="${param.ralat}" th:text="${param.ralat[0]}"></div>
+
+  <form th:action="@{/admin/penjana/jana}" th:object="${cfg}" method="post" th:unless="${cfg.ralat != null}">
+    <input type="hidden" th:field="*{jadual}">
+    <div class="card mb-3">
+      <div class="card-header"><h6 class="card-title mb-0">Tetapan umum</h6></div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-3"><label class="form-label">Nama entiti (PascalCase)</label>
+            <input type="text" th:field="*{entiti}" class="form-control" pattern="[A-Z][A-Za-z0-9]*" required></div>
+          <div class="col-md-3"><label class="form-label">Laluan URL (/admin/...)</label>
+            <input type="text" th:field="*{laluan}" class="form-control" pattern="[a-z0-9]+(-[a-z0-9]+)*" required></div>
+          <div class="col-md-3"><label class="form-label">Label menu / tajuk</label>
+            <input type="text" th:field="*{labelMenu}" class="form-control" required></div>
+          <div class="col-md-3"><label class="form-label">Pakej asas</label>
+            <input type="text" th:field="*{pakej}" class="form-control" required></div>
+        </div>
+        <div class="mt-3 small text-secondary">
+          Lajur audit (id_daftar, tarikh_daftar, id_kemaskini, tarikh_kemaskini):
+          <span class="badge text-bg-success" th:if="${cfg.auditable}">dikesan, entiti extends Auditable</span>
+          <span class="badge text-bg-secondary" th:unless="${cfg.auditable}">tiada</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header"><h6 class="card-title mb-0">Lajur</h6></div>
+      <div class="card-body p-0 table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Lajur</th><th>Jenis</th><th>Label</th><th class="text-center">Senarai</th><th class="text-center">Carian</th><th class="text-center">Borang</th><th class="text-center">Wajib</th><th>Input</th></tr></thead>
+          <tbody>
+            <tr th:each="k, st : ${cfg.cols}">
+              <td>
+                <input type="hidden" th:field="*{cols[__${st.index}__].nama}">
+                <span th:text="${k.nama}">lajur</span>
+                <span class="badge text-bg-info" th:if="${k.pk}">PK</span>
+              </td>
+              <td><small class="text-secondary" th:text="${k.jenisSql} + ' → ' + (${k.jenisJava} ?: 'tidak disokong')">int8</small></td>
+              <th:block th:if="${k.disokong}">
+                <td><input type="text" th:field="*{cols[__${st.index}__].label}" class="form-control form-control-sm"></td>
+                <td class="text-center"><input type="checkbox" th:field="*{cols[__${st.index}__].senarai}" class="form-check-input"></td>
+                <td class="text-center"><input type="checkbox" th:field="*{cols[__${st.index}__].carian}" class="form-check-input"></td>
+                <td class="text-center"><input type="checkbox" th:field="*{cols[__${st.index}__].borang}" class="form-check-input" th:disabled="${k.pk}"></td>
+                <td class="text-center"><input type="checkbox" th:field="*{cols[__${st.index}__].wajib}" class="form-check-input"></td>
+                <td>
+                  <select th:field="*{cols[__${st.index}__].jenisBorang}" class="form-select form-select-sm" th:disabled="${k.pk}">
+                    <option th:each="o : ${jenisList}" th:value="${o}" th:text="${o}">text</option>
+                  </select>
+                </td>
+              </th:block>
+              <td colspan="6" th:unless="${k.disokong}"><small class="text-warning">Jenis tidak disokong, lajur ini diabaikan.</small></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-download"></i> Jana &amp; muat turun ZIP</button>
+    <a th:href="@{/admin/penjana}" class="btn btn-secondary">Kembali</a>
+  </form>
+  <a th:href="@{/admin/penjana}" class="btn btn-secondary" th:if="${cfg.ralat != null}">Kembali</a>
+</section>
+</body>
+</html>

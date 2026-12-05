@@ -9,6 +9,8 @@ out/
 !.mvn/wrapper/maven-wrapper.jar
 run-local.bat
 run-local.example.bat
+run-local.sh
+run-local.example.sh
 
 # ===== Maven wrapper =====
 .mvn/timing.properties

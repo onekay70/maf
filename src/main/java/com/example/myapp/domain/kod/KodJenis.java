@@ -3,6 +3,9 @@ package com.example.myapp.domain.kod;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.LinkedList;
+import java.util.List;
+
 public enum KodJenis {
     AGAMA("agama", "Agama", Agama.class),
     BANDAR("bandar", "Bandar", Bandar.class),
@@ -32,6 +35,23 @@ public enum KodJenis {
     public String getSlug() { return slug; }
     public String getLabel() { return label; }
     public Class<? extends KodBase> getType() { return type; }
+
+    /** Jenis induk (null jika tiada hierarki). Negeri > Daerah > Mukim, Poskod > Bandar. */
+    public KodJenis getInduk() {
+        return switch (this) {
+            case DAERAH -> NEGERI;
+            case MUKIM -> DAERAH;
+            case BANDAR -> POSKOD;
+            default -> null;
+        };
+    }
+
+    /** Senarai leluhur, bermula dari akar. Contoh MUKIM -> [NEGERI, DAERAH]. */
+    public List<KodJenis> getRantai() {
+        LinkedList<KodJenis> l = new LinkedList<>();
+        for (KodJenis p = getInduk(); p != null; p = p.getInduk()) l.addFirst(p);
+        return l;
+    }
 
     public static KodJenis fromSlug(String slug) {
         for (KodJenis j : values()) {

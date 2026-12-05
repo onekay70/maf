@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Dokumentasi API</title></head>
+<body>
+<section>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css">
+  <style>
+    .swagger-wrap { background: #fff; min-height: 400px; }
+    /* Mod gelap: songsangkan warna paparan Swagger (ia tiada tema gelap sendiri) */
+    [data-bs-theme="dark"] .swagger-wrap { filter: invert(90%) hue-rotate(180deg); }
+    .swagger-wrap .swagger-ui .topbar { display: none; }
+  </style>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Dokumentasi API</h3>
+    <a class="btn btn-outline-secondary btn-sm" th:href="@{/swagger-ui.html}" target="_blank" rel="noopener">
+      <i class="bi bi-box-arrow-up-right"></i> Buka paparan penuh
+    </a>
+  </div>
+  <div class="alert alert-info small">
+    Dapatkan token melalui <code>POST /api/auth/login</code> (dan <code>/api/auth/verify-otp</code>),
+    kemudian klik <strong>Authorize</strong> dan tampal <code>accessToken</code>.
+  </div>
+
+  <div class="card"><div class="card-body p-0"><div id="swagger" class="swagger-wrap"></div></div></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script th:inline="javascript">
+    window.addEventListener('load', function () {
+      window.ui = SwaggerUIBundle({
+        url: /*[[@{/v3/api-docs}]]*/ '/v3/api-docs',
+        dom_id: '#swagger',
+        deepLinking: true,
+        persistAuthorization: true,
+        presets: [SwaggerUIBundle.presets.apis],
+        layout: 'BaseLayout'
+      });
+    });
+  </script>
+</section>
+</body>
+</html>

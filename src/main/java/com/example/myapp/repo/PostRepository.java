@@ -10,4 +10,6 @@ import java.util.Optional;
 public interface PostRepository extends JpaRepository<Post, Long> {
     Page<Post> findByTerbitTrueOrderByTarikhTerbitDescIdDesc(Pageable pageable);
     Optional<Post> findBySlugAndTerbitTrue(String slug);
+    Optional<Post> findBySlug(String slug);
+    Page<Post> findByTajukContainingIgnoreCaseOrPenulisContainingIgnoreCase(String a, String b, Pageable p);
 }

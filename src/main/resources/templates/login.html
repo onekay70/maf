@@ -1,48 +1,49 @@
 <!DOCTYPE html>
-<html lang="ms" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Log Masuk</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4/dist/css/adminlte.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-</head>
-<body class="login-page bg-body-secondary">
-<div class="login-box">
-  <div class="text-center mb-3">
-    <a th:href="@{/}" class="h2 text-decoration-none"><i class="bi bi-grid-1x2-fill text-primary me-2"></i>MyApp</a>
-  </div>
-  <div class="card card-outline card-primary">
-    <div class="card-body login-card-body">
-      <p class="login-box-msg">Log masuk untuk teruskan</p>
-      <div th:if="${param.error}" class="alert alert-danger">No. pengenalan atau kata laluan salah.</div>
-      <div th:if="${param.nyahaktif}" class="alert alert-warning">Akaun belum diaktifkan. Sila semak emel pengesahan anda.</div>
-      <div th:if="${param.captcha}" class="alert alert-danger">Pengesahan captcha gagal. Sila cuba lagi.</div>
-      <div th:if="${param.expired}" class="alert alert-warning">Sesi anda telah tamat. Sila log masuk semula.</div>
-      <div th:if="${param.mfaerror}" class="alert alert-danger">Akaun anda tiada emel untuk pengesahan OTP. Hubungi pentadbir.</div>
-      <div th:if="${param.mfatamat}" class="alert alert-warning">Kod OTP tamat tempoh atau terlalu banyak percubaan. Sila log masuk semula.</div>
-      <div th:if="${param.logout}" class="alert alert-info">Anda telah log keluar.</div>
-      <div th:if="${param.daftar}" class="alert alert-success">Pendaftaran berjaya. Semak emel anda untuk mengaktifkan akaun.</div>
-      <div th:if="${param.aktif}" class="alert alert-success">Akaun diaktifkan. Sila log masuk.</div>
-      <div th:if="${param.aktiftidaksah}" class="alert alert-danger">Pautan pengaktifan tidak sah atau telah tamat tempoh.</div>
-      <div th:if="${param.reset}" class="alert alert-success">Kata laluan dikemas kini. Sila log masuk.</div>
-      <form th:action="@{/login}" method="post">
-        <div class="mb-3">
-          <input type="text" name="username" class="form-control" placeholder="No. Pengenalan" required autofocus>
+<html th:replace="~{layout/public :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Log Masuk - MyApp</title></head>
+<body>
+<main class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5 col-xl-4">
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <div class="text-center mb-4">
+            <div class="icon-box rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-2"><i class="bi bi-person-lock"></i></div>
+            <h4 class="mb-1">Log Masuk</h4>
+            <p class="text-secondary mb-0">Masukkan No. Pengenalan dan kata laluan anda</p>
+          </div>
+          <div th:if="${param.error}" class="alert alert-danger">No. pengenalan atau kata laluan salah.</div>
+          <div th:if="${param.terkunci}" class="alert alert-danger">Akaun dikunci sementara kerana terlalu banyak percubaan gagal. Sila cuba lagi selepas beberapa minit.</div>
+          <div th:if="${param.nyahaktif}" class="alert alert-warning">Akaun belum diaktifkan. Sila semak emel pengesahan anda.</div>
+          <div th:if="${param.captcha}" class="alert alert-danger">Pengesahan captcha gagal. Sila cuba lagi.</div>
+          <div th:if="${param.expired}" class="alert alert-warning">Sesi anda telah tamat. Sila log masuk semula.</div>
+          <div th:if="${param.mfaerror}" class="alert alert-danger">Akaun anda tiada emel untuk pengesahan OTP. Hubungi pentadbir.</div>
+          <div th:if="${param.mfatamat}" class="alert alert-warning">Kod OTP tamat tempoh atau terlalu banyak percubaan. Sila log masuk semula.</div>
+          <div th:if="${param.logout}" class="alert alert-info">Anda telah log keluar.</div>
+          <div th:if="${param.daftar}" class="alert alert-success">Pendaftaran berjaya. Semak emel anda untuk mengaktifkan akaun.</div>
+          <div th:if="${param.aktif}" class="alert alert-success">Akaun diaktifkan. Sila log masuk.</div>
+          <div th:if="${param.aktiftidaksah}" class="alert alert-danger">Pautan pengaktifan tidak sah atau telah tamat tempoh.</div>
+          <div th:if="${param.reset}" class="alert alert-success">Kata laluan dikemas kini. Sila log masuk.</div>
+          <form th:action="@{/login}" method="post">
+            <div class="mb-3">
+              <label class="form-label">No. Pengenalan</label>
+              <input type="text" name="username" class="form-control" required autofocus>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Kata Laluan</label>
+              <input type="password" name="password" class="form-control" required>
+            </div>
+          <div th:replace="~{fragments/captcha :: widget}"></div>
+            <button type="submit" class="btn btn-primary w-100">Log Masuk</button>
+          </form>
+          <div class="d-flex justify-content-between mt-3 small">
+            <a th:href="@{/lupa-kata-laluan}">Lupa kata laluan?</a>
+            <a th:href="@{/daftar}">Daftar akaun</a>
+          </div>
         </div>
-        <div class="mb-3">
-          <input type="password" name="password" class="form-control" placeholder="Kata Laluan" required>
-        </div>
-        <div th:replace="~{fragments/captcha :: widget}"></div>
-        <button type="submit" class="btn btn-primary w-100">Log Masuk</button>
-      </form>
-      <div class="d-flex justify-content-between mt-3 small">
-        <a th:href="@{/lupa-kata-laluan}">Lupa kata laluan?</a>
-        <a th:href="@{/daftar}">Daftar akaun</a>
       </div>
     </div>
   </div>
-  <div class="text-center mt-3"><a th:href="@{/}" class="text-secondary small"><i class="bi bi-arrow-left"></i> Kembali ke laman utama</a></div>
-</div>
+</main>
 </body>
 </html>

@@ -1,6 +1,7 @@
 package com.example.myapp.config;
 
 import com.example.myapp.audit.AuditTrailService;
+import com.example.myapp.security.CapaianAuthorizationManager;
 import com.example.myapp.security.CaptchaLoginFilter;
 import com.example.myapp.security.MfaSuccessHandler;
 import com.example.myapp.service.CaptchaService;
@@ -11,6 +12,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -52,22 +54,27 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /** Rantai 2: aplikasi web (sesi + borang + MFA + captcha). */
+    /** Rantai 2: aplikasi web. /admin/** dikawal oleh Capaian Modul untuk peranan aktif. */
     @Bean
     @Order(2)
     SecurityFilterChain webChain(HttpSecurity http, MfaSuccessHandler mfaSuccessHandler,
-                                 CaptchaService captcha, AuditTrailService audit) throws Exception {
-        AuthenticationFailureHandler failure = (req, res, ex) ->
-                res.sendRedirect(req.getContextPath() + (ex instanceof DisabledException ? "/login?nyahaktif" : "/login?error"));
+                                 CaptchaService captcha, AuditTrailService audit,
+                                 CapaianAuthorizationManager capaian) throws Exception {
+        AuthenticationFailureHandler failure = (req, res, ex) -> {
+            String sasaran = ex instanceof DisabledException ? "/login?nyahaktif"
+                    : ex instanceof LockedException ? "/login?terkunci"
+                    : "/login?error";
+            res.sendRedirect(req.getContextPath() + sasaran);
+        };
 
         http
             .cors(Customizer.withDefaults())
             .authorizeHttpRequests(a -> a
-                .requestMatchers("/", "/tentang", "/katalog", "/katalog/**", "/post", "/post/**",
+                .requestMatchers("/", "/tentang", "/katalog", "/katalog/**", "/post", "/post/**", "/uploads/**",
                         "/login", "/login/otp", "/login/otp/**", "/daftar", "/aktifkan",
                         "/lupa-kata-laluan", "/reset-kata-laluan", "/error").permitAll()
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").hasRole("ADMIN")
-                .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/admin/**").access(capaian)
                 .anyRequest().authenticated())
             .formLogin(f -> f
                 .loginPage("/login")
@@ -103,7 +110,6 @@ public class SecurityConfig {
         return src;
     }
 
-    /** Diperlukan supaya kawalan sesi serentak (maximumSessions) dapat mengesan sesi tamat. */
     @Bean
     HttpSessionEventPublisher httpSessionEventPublisher() {
         return new HttpSessionEventPublisher();

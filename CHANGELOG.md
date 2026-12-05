@@ -1,0 +1,165 @@
+# Changelog
+
+Semua perubahan ketara pada projek **MyApp** (Spring Boot 4.2.0 + AdminLTE 4) direkod di sini.
+Versi terbaru di atas. Setiap versi (v3 dan seterusnya) dihantar sebagai *patch* yang di-extract ke atas projek sedia ada.
+
+---
+
+## v8 — Captcha ikut tema, intensiti kaca, audit beza nilai, kunci akaun, urus Katalog & Post
+
+### Ditambah
+- **Captcha ikut tema:** widget Turnstile dirender secara eksplisit dengan tema semasa dan dirender semula bila tema ditukar.
+- **Intensiti kaca:** butang di navbar (admin dan awam) dengan pilihan Mati / Nipis / Sederhana (lalai) / Tebal. Disimpan dalam `localStorage` (`glass`).
+- **Audit beza nilai:** butiran UPDATE memaparkan `medan: lama → baru`; CREATE dan DELETE senaraikan semua nilai. Kata laluan dan token dipaparkan sebagai `***`. Perubahan pada lajur audit sahaja tidak direkod.
+- **Had percubaan log masuk:** 5 kata laluan salah → akaun dikunci 15 minit (`app.security.max-cubaan`, `app.security.kunci-minit`). Kaunter reset bila berjaya atau selepas 30 minit tanpa percubaan. Direkod sebagai `AKAUN_DIKUNCI`. API pulangkan HTTP 423.
+- **Urus Katalog dan Post:** skrin CRUD penuh (menu *Kandungan Laman*) dengan carian, pagination dan lajur audit.
+- **Muat naik gambar:** disimpan di `app.upload-dir` (lalai `./uploads`), dihidang di `/uploads/**`. Pratonton, pilihan buang gambar, atau tampal URL. Maksimum 5MB; jenis disahkan melalui magic bytes (JPG, PNG, GIF, WEBP); nama fail dijana sistem.
+- **API Swagger:** CRUD `/api/v1/katalog` dan `/api/v1/post`, termasuk `POST .../{id}/imej` untuk muat naik.
+- Slug post dijana daripada tajuk dan dijadikan unik (`-2`, `-3`, ...).
+
+### Migrasi
+- `V6__kunci_akaun_dan_kandungan.sql`: jadual `percubaan_login`; menu *Kandungan Laman*, *Urus Katalog*, *Urus Post* dengan capaian ADMIN.
+
+### Perlu dibuat
+- Tambah `uploads/` dalam `.gitignore`.
+
+### Had diketahui
+- Mesej "akaun dikunci" hanya muncul untuk akaun sebenar (mendedahkan akaun wujud).
+- Belum ada butang buka kunci di UI. Manual: `DELETE FROM percubaan_login WHERE username = '...';`
+- Gambar disimpan di cakera setempat; untuk berbilang pelayan perlu storan kongsi (cth. S3).
+- Audit nilai lama bergantung pada Hibernate memuatkan relasi `@ManyToOne` sebelum `@PostLoad`.
+
+---
+
+## v7 — Tema kaca (glassmorphism) ala iOS
+
+### Ditambah
+- `fragments/glass.html`: semua CSS tema kaca di satu tempat (latar bertompok warna, kad/navbar/sidebar lutsinar dengan `backdrop-filter`, butang pil, input bulat, hero gradien).
+- Pembolehubah boleh laras: `--glass-blur`, `--glass-bg`, `--radius-lg`, `--blob1..3`.
+- Sandaran untuk pelayar tanpa `backdrop-filter` dan untuk `prefers-reduced-transparency`.
+
+### Nota
+- Buang tema kaca: padam baris `th:replace="~{fragments/glass :: style}"` dalam kedua-dua layout.
+
+---
+
+## v6 — Tema gelap menyeluruh, auth dalam layout awam, sidebar, Swagger dalam AdminLTE
+
+### Diubah
+- Tema lalai **gelap**; pilihan dikongsi melalui `localStorage` (`theme`) merentas laman awam, auth dan admin. Butang tukar tema ditambah di navbar admin.
+- Login, daftar, lupa kata laluan, reset dan OTP kini guna layout awam (header + footer).
+- Menu sidebar panjang dibungkus supaya tidak bertindih dengan anak panah.
+
+### Ditambah
+- `/admin/api-docs`: Swagger UI dibenamkan dalam layout AdminLTE (`/swagger-ui.html` masih ada sebagai paparan penuh). Mod gelap guna penyongsangan warna CSS.
+
+### Migrasi
+- `V5__swagger_dalam_layout.sql`: menu *Dokumentasi API* menuju ke `/admin/api-docs`.
+
+---
+
+## v5 — Audit trail, mail logger, Swagger, MFA OTP, captcha, JWT, CORS dan sesi
+
+### Ditambah
+- **Jejak audit:** CREATE / UPDATE / DELETE semua entiti (web dan API) serta log masuk / keluar / gagal. Skrin admin *Jejak Audit*.
+- **Log emel:** setiap emel direkod (BERJAYA / GAGAL / DILANGKAU); kandungan dan OTP tidak disimpan. Skrin admin *Log Emel*.
+- **Emel:** pengaktifan akaun, reset kata laluan, OTP (templat HTML, dihantar melalui SMTP).
+- **MFA OTP:** kod 6 digit melalui emel, sah 5 minit, maksimum 5 cubaan, hantar semula selepas 60 saat.
+- **Captcha:** Cloudflare Turnstile pada login, daftar dan lupa kata laluan (kunci lalai ialah kunci ujian).
+- **Swagger (springdoc 3.2.1):** API `/api/v1/**` untuk pengguna, peranan, peranan-pengguna, modul, capaian-modul, 14 jenis kod, jejak-audit dan log-emel. Peranan ADMIN sahaja.
+- **JWT:** `POST /api/auth/login` → `POST /api/auth/verify-otp` → bearer token (HS256, 60 minit). Rantai keselamatan API berasingan, stateless.
+- **CORS** (`app.cors.allowed-origins`) dan **sesi** (tamat 30 minit, cookie HttpOnly + SameSite=Lax, perlindungan session fixation, maksimum 3 sesi serentak).
+- Docker Compose: tambah **Mailpit** (SMTP palsu, UI di `http://localhost:8025`).
+
+### Diubah
+- Pendaftaran awam mencipta akaun **tidak aktif**; pengguna mesti klik pautan dalam emel (`/aktifkan`).
+
+### Migrasi
+- `V4__audit_emel_otp.sql`: `jejak_audit`, `log_emel`, `otp`, lajur `token_reset.jenis`, menu admin baharu.
+
+### Konfigurasi penting
+- `JWT_SECRET` (min 32 aksara), `APP_BASE_URL`, `CORS_ORIGINS`, `SESSION_COOKIE_SECURE=true` (HTTPS), `CAPTCHA_SITE_KEY` / `CAPTCHA_SECRET`, `MAIL_HOST` / `MAIL_PORT` / `MAIL_USER` / `MAIL_PASSWORD` / `MAIL_FROM`.
+- `app.mail.dev-log=true` mencetak OTP dan pautan ke log — **mesti `false` di production**.
+- `app.mfa.enabled=false` untuk matikan MFA semasa pembangunan.
+
+### Had (sebahagian telah diselesaikan dalam v8)
+- Captcha tidak dikenakan pada `/api/auth/login`.
+- JWT tidak boleh ditarik balik sebelum tamat; tiada refresh token.
+- IP direkod daripada `remoteAddr`; di belakang reverse proxy, tetapkan `server.forward-headers-strategy`.
+- Tiada "hantar semula emel aktivasi".
+- *(Diselesaikan v8: audit beza nilai, had percubaan log masuk.)*
+
+---
+
+## v4 — Halaman awam (portal)
+
+### Ditambah
+- Laluan awam tanpa login: `/` (utama), `/katalog`, `/post`, `/post/{slug}`, `/tentang`, `/daftar`, `/lupa-kata-laluan`, `/reset-kata-laluan`.
+- Layout awam (`layout/public.html`) dengan navbar, footer dan butang tukar tema.
+- Pendaftaran akaun (peranan PENGGUNA automatik) dan aliran lupa/reset kata laluan (token sekali guna, sah 30 minit).
+- Katalog gambar dengan tapisan kategori dan paparan besar (modal); senarai dan baca Post dengan pagination.
+
+### Diubah
+- Dashboard selepas login dipindah ke `/dashboard` (rekabentuk dashboard tidak berubah).
+
+### Migrasi
+- `V3__portal_awam.sql`: jadual `katalog`, `post`, `token_reset`; data contoh; URL menu Dashboard ke `/dashboard`.
+
+### Nota
+- Gambar contoh guna picsum.photos (perlu internet).
+
+---
+
+## v3 — PostgreSQL 17, Flyway dan skrin utama portal
+
+### Ditambah
+- Pangkalan data **PostgreSQL 17** (`docker-compose.yml`), skema diurus **Flyway** (`ddl-auto=validate`).
+  - `V1__skema_asas.sql`: semua jadual dengan lajur audit dan 14 jadual `kod_*`.
+  - `V2__data_awal.sql`: peranan, pengguna demo, menu, capaian dan contoh kod (kata laluan di-hash guna `pgcrypto`).
+- Sambungan DB melalui env: `DB_URL`, `DB_USER`, `DB_PASSWORD`.
+- Skrin utama selepas login bergaya portal: banner ucapan, carian modul, kad modul ikut capaian, kad profil, statistik dan carta (ADMIN).
+
+### Diubah
+- H2 dibuang. `config/DataInitializer.java` tidak lagi diperlukan (padam).
+
+### Nota
+- `flyway.version` dalam `pom.xml` diset kepada 13.13.0. Jika gagal resolve dari Maven Central, tukar ke 13.12.0 atau buang baris itu.
+- Jangan edit migrasi yang telah dijalankan; tambah fail `V{n}__...sql` baharu.
+
+---
+
+## v2 — Modul pentadbiran
+
+### Ditambah
+- **Pengguna**, **Peranan**, **Peranan Pengguna**, **Modul**, **Capaian Modul**.
+- **Penyelenggaraan Kod** untuk 14 jenis (Agama, Bandar, Bangsa, Bank, Daerah, Etnik, Gelaran, Mukim, Negara, Negeri, Poskod, Status, Warganegara, Zon) — satu controller dan satu set templat.
+- Lajur audit pada semua jadual: `id_daftar`, `tarikh_daftar`, `id_kemaskini`, `tarikh_kemaskini` (Spring Data JPA Auditing).
+- Menu sidebar **dinamik** mengikut peranan (jadual `modul` + `capaian_modul`).
+- Carian dan pagination pada semua senarai; validation dan semakan pendua.
+- Log masuk guna No. Pengenalan; peranan daripada jadual Peranan Pengguna.
+
+### Lajur tambahan di luar spesifikasi
+- `pengguna.kata_laluan`, `pengguna.aktif` (untuk login); `modul.url`, `modul.ikon` (untuk menu dinamik).
+
+### Had
+- Capaian Modul mengawal paparan menu sahaja; akses URL dikawal oleh `SecurityConfig` (`/admin/**` = ADMIN).
+
+---
+
+## v1 — Asas
+
+### Ditambah
+- Spring Boot **4.2.0** + Thymeleaf + **AdminLTE 4** (Bootstrap 5) + HTMX.
+- Spring Security (log masuk borang), Spring Data JPA (H2), CRUD Users, dashboard dengan carta Chart.js.
+
+### Diperbaiki
+- Saiz carta dashboard yang membesar: bekas bersaiz tetap dan `maintainAspectRatio: false`.
+
+---
+
+## Nota operasi (bukan sebahagian patch)
+
+- **`.gitignore`:** abaikan `target/`, IDE, fail rahsia dan data tempatan. Jangan commit `run-local.bat` / `run-local.sh`.
+- **`run-local.bat` / `run-local.sh`:** skrip yang menetapkan pembolehubah persekitaran (DB, SMTP, JWT) hanya semasa skrip berjalan, kemudian menjalankan `mvn clean spring-boot:run`. Versi contoh (`*.example.*`) selamat untuk di-commit.
+- **Gmail SMTP:** `smtp.gmail.com` port 587, `auth` dan `starttls` diperlukan, dan mesti guna **App Password** 16 aksara (perlu 2-Step Verification). `MAIL_USER` mesti akaun yang menjana App Password itu.
+- **Selepas menukar versi lama ke baharu:** jalankan `mvn clean` supaya kelas lama dalam `target/` tidak mencetuskan ralat (cth. entiti `AppUser` lama dari v1).

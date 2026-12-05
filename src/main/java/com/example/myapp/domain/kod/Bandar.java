@@ -5,5 +5,5 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "kod_bandar")
-public class Bandar extends KodBase {
+public class Bandar extends KodBerinduk {
 }
