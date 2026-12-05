@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title th:text="${form.id == null} ? 'Tambah Katalog' : 'Edit Katalog'">Borang</title></head>
+<body>
+<section>
+  <h3 class="mb-3" th:text="${form.id == null} ? 'Tambah Katalog' : 'Edit Katalog'">Borang</h3>
+  <div class="card">
+    <form th:action="@{${base}}" th:object="${form}" method="post" enctype="multipart/form-data" novalidate>
+      <div class="card-body">
+        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+          <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Ralat</div>
+        </div>
+        <input type="hidden" th:field="*{id}">
+        <div class="mb-3">
+          <label class="form-label">Tajuk</label>
+          <input type="text" th:field="*{tajuk}" class="form-control" th:errorclass="is-invalid">
+          <div class="invalid-feedback" th:errors="*{tajuk}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Keterangan</label>
+          <textarea th:field="*{keterangan}" rows="3" class="form-control" th:errorclass="is-invalid"></textarea>
+          <div class="invalid-feedback" th:errors="*{keterangan}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Kategori <small class="text-muted">(cth: Alam, Bangunan)</small></label>
+          <input type="text" th:field="*{kategori}" class="form-control" th:errorclass="is-invalid">
+          <div class="invalid-feedback" th:errors="*{kategori}"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Gambar <small class="text-muted">(JPG, PNG, GIF atau WEBP, maks 5MB)</small></label>
+          <div class="mb-2" th:if="${form.imejUrl != null and !form.imejUrl.isBlank()}">
+            <img id="imejSemasa" th:src="${form.imejUrl}" alt="" style="max-height:160px;max-width:100%;border-radius:14px">
+          </div>
+          <img id="imejPratonton" alt="" class="d-none mb-2" style="max-height:160px;max-width:100%;border-radius:14px">
+          <input type="file" name="imej" id="imejFail" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp">
+          <div class="form-text">Atau tampal URL gambar di bawah. Muat naik fail akan mengatasi URL.</div>
+        </div>
+        <div class="mb-3">
+          <input type="text" th:field="*{imejUrl}" class="form-control" th:errorclass="is-invalid" placeholder="https://... atau /uploads/...">
+          <div class="invalid-feedback" th:errors="*{imejUrl}"></div>
+        </div>
+        <div class="form-check mb-3" th:if="${form.imejUrl != null and !form.imejUrl.isBlank()}">
+          <input type="checkbox" th:field="*{buangImej}" class="form-check-input">
+          <label class="form-check-label" th:for="${#ids.prev('buangImej')}">Buang gambar semasa</label>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Turutan</label>
+          <input type="number" th:field="*{turutan}" class="form-control" th:errorclass="is-invalid">
+          <div class="invalid-feedback" th:errors="*{turutan}"></div>
+        </div>
+        <div class="form-check mb-3">
+          <input type="checkbox" th:field="*{aktif}" class="form-check-input">
+          <label class="form-check-label" th:for="${#ids.prev('aktif')}">Aktif (papar di laman awam)</label>
+        </div>
+      </div>
+      <div class="card-footer">
+        <button type="submit" class="btn btn-primary">Simpan</button>
+        <a th:href="@{${base}}" class="btn btn-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var fail = document.getElementById('imejFail');
+      var pra = document.getElementById('imejPratonton');
+      if (!fail) return;
+      fail.addEventListener('change', function () {
+        var f = fail.files[0];
+        if (!f) { pra.classList.add('d-none'); return; }
+        if (f.size > 5 * 1024 * 1024) { alert('Saiz gambar maksimum 5MB.'); fail.value = ''; pra.classList.add('d-none'); return; }
+        pra.src = URL.createObjectURL(f);
+        pra.classList.remove('d-none');
+      });
+    });
+  </script>
+</section>
+</body>
+</html>

@@ -1,6 +1,24 @@
 <div xmlns:th="http://www.thymeleaf.org">
   <th:block th:fragment="widget" th:if="${captchaOn}">
-    <div class="cf-turnstile mb-3" th:attr="data-sitekey=${captchaSiteKey}"></div>
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <div id="captchaBox" class="mb-3" th:attr="data-sitekey=${captchaSiteKey}"></div>
+    <script>
+      (function () {
+        var widgetId = null;
+        function render() {
+          var el = document.getElementById('captchaBox');
+          if (!window.turnstile || !el) return;
+          if (widgetId !== null) { try { window.turnstile.remove(widgetId); } catch (e) {} }
+          el.innerHTML = '';
+          widgetId = window.turnstile.render(el, {
+            sitekey: el.dataset.sitekey,
+            theme: document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light'
+          });
+        }
+        window.__captchaReady = render;
+        new MutationObserver(render).observe(document.documentElement,
+          { attributes: true, attributeFilter: ['data-bs-theme'] });
+      })();
+    </script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__captchaReady" async defer></script>
   </th:block>
 </div>

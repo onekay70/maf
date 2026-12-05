@@ -1,0 +1,175 @@
+<div xmlns:th="http://www.thymeleaf.org">
+<th:block th:fragment="style">
+<style>
+/* =====================================================================
+   TEMA KACA (glassmorphism) ala iOS.  Laraskan nilai di bawah ikut citarasa:
+   --glass-blur  : kekaburan latar (0px = matikan)
+   --glass-bg    : kelutsinan kad (turunkan alpha = lebih lutsinar)
+   ===================================================================== */
+:root, [data-bs-theme="light"] {
+  --glass-blur: 22px;
+  --radius-lg: 22px;
+  --glass-bg: rgba(255,255,255,.58);
+  --glass-bg-strong: rgba(255,255,255,.84);
+  --glass-border: rgba(255,255,255,.60);
+  --glass-shadow: 0 8px 32px rgba(31,38,135,.12);
+  --glass-hl: inset 0 1px 0 rgba(255,255,255,.75);
+  --glass-input: rgba(255,255,255,.65);
+  --page-base: #edf1fa;
+  --blob1: rgba(10,132,255,.30);
+  --blob2: rgba(191,90,242,.24);
+  --blob3: rgba(255,105,150,.22);
+}
+[data-bs-theme="dark"] {
+  --glass-bg: rgba(40,42,54,.50);
+  --glass-bg-strong: rgba(30,32,42,.86);
+  --glass-border: rgba(255,255,255,.14);
+  --glass-shadow: 0 10px 36px rgba(0,0,0,.45);
+  --glass-hl: inset 0 1px 0 rgba(255,255,255,.12);
+  --glass-input: rgba(255,255,255,.07);
+  --page-base: #0a0c12;
+  --blob1: rgba(10,132,255,.34);
+  --blob2: rgba(191,90,242,.28);
+  --blob3: rgba(48,209,88,.14);
+}
+:root {
+  --bs-primary: #0a84ff;
+  --bs-primary-rgb: 10,132,255;
+  --bs-link-color-rgb: 10,132,255;
+  --bs-body-font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ---------- Latar ---------- */
+html { background: var(--page-base); }
+body, body.bg-body-tertiary { background: transparent !important; letter-spacing: -.01em; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(46rem 36rem at 8% 4%,  var(--blob1), transparent 60%),
+    radial-gradient(40rem 32rem at 96% 14%, var(--blob2), transparent 60%),
+    radial-gradient(46rem 36rem at 60% 104%, var(--blob3), transparent 60%);
+}
+.app-wrapper, .app-main, .app-content, .wrapper { background: transparent !important; }
+
+/* ---------- Permukaan kaca ---------- */
+.card, .modal-content, .dropdown-menu, .offcanvas {
+  background: var(--glass-bg) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow), var(--glass-hl);
+}
+.modal-content, .dropdown-menu { background: var(--glass-bg-strong) !important; }
+.card-header, .card-footer { background: transparent !important; border-color: var(--glass-border) !important; }
+.card-header:first-child { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.card-footer:last-child { border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.card-hover, .portal-tile { transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s cubic-bezier(.2,.8,.2,1); }
+.card-hover:hover, .portal-tile:hover { transform: translateY(-5px) scale(1.012); }
+
+/* ---------- Navbar, header, footer ---------- */
+.navbar.bg-body, .app-header, .app-footer {
+  background: var(--glass-bg) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  border-color: var(--glass-border) !important;
+  box-shadow: 0 1px 0 var(--glass-border);
+}
+.app-footer { color: var(--bs-secondary-color); }
+.site-footer {
+  background: rgba(16,18,26,.72) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  border-radius: 30px 30px 0 0;
+}
+
+/* ---------- Sidebar ---------- */
+.app-sidebar {
+  background: rgba(18,20,30,.62) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  border-right: 1px solid rgba(255,255,255,.10);
+  box-shadow: 8px 0 32px rgba(0,0,0,.18) !important;
+}
+.app-sidebar .sidebar-brand { background: transparent !important; border-bottom: 1px solid rgba(255,255,255,.10) !important; }
+.app-sidebar .sidebar-menu .nav-link { border-radius: 14px; transition: background .2s ease, transform .2s ease; }
+.app-sidebar .sidebar-menu .nav-link:hover { background: rgba(255,255,255,.10) !important; }
+.app-sidebar .sidebar-menu .nav-link.active {
+  background: linear-gradient(180deg, #2f9bff, #0a84ff) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 18px rgba(10,132,255,.40);
+}
+
+/* ---------- Butang ---------- */
+.btn { border-radius: 999px; font-weight: 500; transition: transform .2s ease, box-shadow .2s ease, filter .2s ease; }
+.btn:active { transform: scale(.97); }
+.btn-primary {
+  --bs-btn-bg: #0a84ff; --bs-btn-border-color: transparent;
+  --bs-btn-hover-bg: #2b95ff; --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-bg: #0071e3; --bs-btn-active-border-color: transparent;
+  background-image: linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,0));
+  box-shadow: 0 6px 16px rgba(10,132,255,.35);
+}
+.btn-outline-primary, .btn-outline-secondary, .btn-light {
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.btn-close { border-radius: 50%; }
+
+/* ---------- Borang ---------- */
+.form-control, .form-select, .input-group-text {
+  background-color: var(--glass-input);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.form-control:focus, .form-select:focus {
+  background-color: var(--glass-bg-strong);
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 .25rem rgba(10,132,255,.25);
+}
+.form-check-input { border-radius: .4em; }
+.form-check-input:checked { background-color: var(--bs-primary); border-color: var(--bs-primary); }
+
+/* ---------- Jadual, lencana, makluman ---------- */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-striped-bg: rgba(127,127,127,.07);
+  --bs-table-hover-bg: rgba(10,132,255,.08);
+  --bs-table-border-color: var(--glass-border);
+}
+.badge { border-radius: 999px; padding: .42em .75em; font-weight: 600; }
+.alert {
+  border-radius: 16px; border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.small-box { border-radius: var(--radius-lg) !important; overflow: hidden; box-shadow: var(--glass-shadow); }
+.nav-pills .nav-link, .page-link { border-radius: 999px; }
+
+/* ---------- Hero ---------- */
+.hero, .page-head, .portal-hero {
+  background: linear-gradient(135deg, #0a84ff 0%, #5e5ce6 55%, #bf5af2 100%) !important;
+  position: relative; overflow: hidden;
+  box-shadow: 0 18px 50px rgba(94,92,230,.35);
+}
+.hero:not(.rounded-4), .page-head { border-radius: 0 0 38px 38px; }
+.hero.rounded-4, .portal-hero { border-radius: 28px !important; }
+.hero::after, .page-head::after, .portal-hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(40rem 18rem at 15% -10%, rgba(255,255,255,.28), transparent 60%);
+}
+.hero > *, .page-head > *, .portal-hero > * { position: relative; z-index: 1; }
+.hero img.shadow-lg { border-radius: 28px !important; border: 1px solid rgba(255,255,255,.35); }
+
+/* ---------- Swagger dalam admin ---------- */
+.swagger-wrap { border-radius: 0 0 var(--radius-lg) var(--radius-lg); overflow: hidden; }
+
+/* ---------- Sandaran ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-bs-theme] { --glass-bg: var(--bs-body-bg); --glass-bg-strong: var(--bs-body-bg); --glass-input: var(--bs-body-bg); --glass-blur: 0px; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-bs-theme] { --glass-bg: var(--bs-body-bg); --glass-bg-strong: var(--bs-body-bg); --glass-input: var(--bs-body-bg); }
+}
+</style>
+</th:block>
+</div>
