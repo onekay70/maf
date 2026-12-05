@@ -7,6 +7,7 @@ import com.example.myapp.security.MfaSuccessHandler;
 import com.example.myapp.service.ActiveRoleService;
 import com.example.myapp.service.CaptchaService;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -63,10 +64,11 @@ public class SecurityConfig {
     }
 
     /**
-     * Kawalan akses /admin/** mengikut CAPAIAN MODUL bagi peranan AKTIF.
+     * Kawalan akses /admin/** mengikut CAPAIAN MODUL bagi peranan AKTIF (dibaca daripada database).
      * Peranan aktif ADMIN sentiasa dibenarkan (jaring keselamatan supaya admin tidak terkunci keluar).
      */
     @Bean
+    @Qualifier("modulAccess")
     AuthorizationManager<RequestAuthorizationContext> modulAccess(ActiveRoleService activeRole,
                                                                   CapaianModulRepository capaianRepo) {
         return (authSupplier, ctx) -> {
@@ -87,12 +89,27 @@ public class SecurityConfig {
         };
     }
 
+    /** Hanya peranan AKTIF ADMIN (dibaca daripada database). Digunakan untuk Swagger. */
+    @Bean
+    @Qualifier("adminAktif")
+    AuthorizationManager<RequestAuthorizationContext> adminAktif(ActiveRoleService activeRole) {
+        return (authSupplier, ctx) -> {
+            Authentication a = authSupplier.get();
+            if (a == null || !a.isAuthenticated() || a instanceof AnonymousAuthenticationToken) {
+                return new AuthorizationDecision(false);
+            }
+            boolean admin = activeRole.aktif(ctx.getRequest().getSession(false), a).map("ADMIN"::equals).orElse(false);
+            return new AuthorizationDecision(admin);
+        };
+    }
+
     /** Rantai 2: aplikasi web (sesi + borang + MFA + captcha + had percubaan + peranan aktif). */
     @Bean
     @Order(2)
     SecurityFilterChain webChain(HttpSecurity http, MfaSuccessHandler mfaSuccessHandler,
                                  CaptchaService captcha, AuditTrailService audit,
-                                 AuthorizationManager<RequestAuthorizationContext> modulAccess) throws Exception {
+                                 @Qualifier("modulAccess") AuthorizationManager<RequestAuthorizationContext> modulAccess,
+                                 @Qualifier("adminAktif") AuthorizationManager<RequestAuthorizationContext> adminAktif) throws Exception {
         AuthenticationFailureHandler failure = (req, res, ex) -> {
             String sasaran = ex instanceof DisabledException ? "/login?nyahaktif"
                     : ex instanceof LockedException ? "/login?terkunci"
@@ -106,7 +123,7 @@ public class SecurityConfig {
                 .requestMatchers("/", "/tentang", "/katalog", "/katalog/**", "/post", "/post/**", "/uploads/**",
                         "/login", "/login/otp", "/login/otp/**", "/daftar", "/aktifkan",
                         "/lupa-kata-laluan", "/reset-kata-laluan", "/error").permitAll()
-                .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").hasRole("ADMIN")
+                .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").access(adminAktif)
                 .requestMatchers("/admin/**").access(modulAccess)
                 .anyRequest().authenticated())
             .formLogin(f -> f

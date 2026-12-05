@@ -2,6 +2,8 @@ package com.example.myapp.web;
 
 import jakarta.validation.constraints.*;
 
+import java.util.List;
+
 public class PenggunaForm {
     private Long id;
 
@@ -21,8 +23,11 @@ public class PenggunaForm {
     private String noTelefon;
 
     private String kataLaluan;
-
     private boolean aktif = true;
+
+    /** Peranan dipilih (checkbox). null = jangan ubah peranan (digunakan oleh API). */
+    @NotEmpty(message = "Pilih sekurang-kurangnya satu peranan")
+    private List<Long> idPeranan;
 
     public Long getId() { return id; }
     public void setId(Long v) { this.id = v; }
@@ -38,4 +43,6 @@ public class PenggunaForm {
     public void setKataLaluan(String v) { this.kataLaluan = v; }
     public boolean isAktif() { return aktif; }
     public void setAktif(boolean v) { this.aktif = v; }
+    public List<Long> getIdPeranan() { return idPeranan; }
+    public void setIdPeranan(List<Long> v) { this.idPeranan = v; }
 }

@@ -5,7 +5,7 @@
 <section>
   <h3 class="mb-3" th:text="${form.id == null} ? 'Tambah Pengguna' : 'Edit Pengguna'">Borang</h3>
   <div class="card">
-    <form th:action="@{${base}}" th:object="${form}" method="post">
+    <form th:action="@{${base}}" th:object="${form}" method="post" novalidate>
       <div class="card-body">
         <input type="hidden" th:field="*{id}">
         <div class="mb-3">
@@ -33,9 +33,20 @@
           <input type="password" th:field="*{kataLaluan}" class="form-control" th:errorclass="is-invalid" autocomplete="new-password">
           <div class="invalid-feedback" th:errors="*{kataLaluan}"></div>
         </div>
+        <div class="mb-3">
+          <label class="form-label">Peranan <small class="text-muted">(boleh pilih lebih daripada satu)</small></label>
+          <div class="border rounded-3 p-3" th:classappend="${#fields.hasErrors('idPeranan')} ? 'border-danger'">
+            <div class="form-check" th:each="r : ${perananList}">
+              <input type="checkbox" class="form-check-input" th:field="*{idPeranan}" th:value="${r.id}">
+              <label class="form-check-label" th:for="${#ids.prev('idPeranan')}" th:text="${r.kod + ' - ' + r.keterangan}">KOD</label>
+            </div>
+          </div>
+          <div class="text-danger small mt-1" th:errors="*{idPeranan}"></div>
+        </div>
         <div class="form-check mb-3">
           <input type="checkbox" th:field="*{aktif}" class="form-check-input">
           <label class="form-check-label" th:for="${#ids.prev('aktif')}">Aktif</label>
+          <div class="text-danger small" th:errors="*{aktif}"></div>
         </div>
       </div>
       <div class="card-footer">

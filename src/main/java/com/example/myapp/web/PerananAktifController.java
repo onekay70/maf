@@ -2,7 +2,9 @@ package com.example.myapp.web;
 
 import com.example.myapp.audit.AuditTrailService;
 import com.example.myapp.repo.PerananRepository;
+import com.example.myapp.security.SokonganSession;
 import com.example.myapp.service.ActiveRoleService;
+import com.example.myapp.service.PilihanPenggunaService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -18,11 +20,14 @@ public class PerananAktifController {
     private final ActiveRoleService activeRole;
     private final PerananRepository perananRepo;
     private final AuditTrailService audit;
+    private final PilihanPenggunaService pilihan;
 
-    public PerananAktifController(ActiveRoleService activeRole, PerananRepository perananRepo, AuditTrailService audit) {
+    public PerananAktifController(ActiveRoleService activeRole, PerananRepository perananRepo,
+                                  AuditTrailService audit, PilihanPenggunaService pilihan) {
         this.activeRole = activeRole;
         this.perananRepo = perananRepo;
         this.audit = audit;
+        this.pilihan = pilihan;
     }
 
     @GetMapping("/pilih-peranan")
@@ -37,7 +42,11 @@ public class PerananAktifController {
     public String tukar(@RequestParam String kod, Authentication auth, HttpSession session) {
         if (activeRole.tetapkan(session, auth, kod)) {
             audit.catat("TUKAR_PERANAN", null, null, "Peranan aktif: " + kod);
+            // Dalam mod sokongan, jangan ubah peranan terakhir milik pengguna yang disokong
+            if (session.getAttribute(SokonganSession.ATTR_ASAL) == null) {
+                pilihan.simpan(auth.getName(), kod);
+            }
         }
-        return "redirect:/dashboard";   // sentiasa ke dashboard (elak open redirect)
+        return "redirect:/dashboard";
     }
 }

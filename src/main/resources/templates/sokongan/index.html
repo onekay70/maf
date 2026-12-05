@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Sokongan Pengguna</title></head>
+<body>
+<section>
+  <h3 class="mb-3">Sokongan Pengguna</h3>
+
+  <div class="alert alert-info small">
+    <i class="bi bi-info-circle"></i>
+    Anda akan log masuk sebagai pengguna lain untuk membantu mereka. <strong>Sebab wajib diisi</strong>.
+    Semua tindakan dalam mod ini direkod atas <strong>nama anda</strong> (pentadbir) dan boleh disemak dalam Jejak Audit.
+    Akaun pentadbir tidak boleh disokong. Tekan <em>Tamat sokongan</em> pada sepanduk kuning untuk kembali.
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header"><h5 class="card-title mb-0">Mula sokongan</h5></div>
+    <form th:action="@{/admin/sokongan/mula}" method="post">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">No. Pengenalan / ID pengguna</label>
+            <input id="noPengenalan" name="noPengenalan" type="text" class="form-control" required autocomplete="off"
+                   placeholder="Taip, atau pilih dari senarai di bawah">
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">Sebab / no. tiket <small class="text-muted">(5-200 aksara)</small></label>
+            <input id="sebab" name="sebab" type="text" class="form-control" required minlength="5" maxlength="200">
+          </div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <button type="submit" class="btn btn-warning"><i class="bi bi-headset"></i> Log masuk sebagai pengguna</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">Senarai pengguna</h5>
+      </div>
+      <div class="mt-2"><div th:replace="~{fragments/common :: search(${base}, ${q})}"></div></div>
+    </div>
+    <div class="card-body p-0 table-responsive">
+      <table class="table table-striped table-hover table-sm mb-0 align-middle">
+        <thead><tr><th>No. Pengenalan</th><th>Nama</th><th>Emel</th><th>No. Telefon</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="e : ${page.content}">
+            <td th:text="${e.noPengenalan}"></td>
+            <td th:text="${e.nama}"></td>
+            <td th:text="${e.emel}"></td>
+            <td th:text="${e.noTelefon}"></td>
+            <td class="text-end">
+              <button type="button" class="btn btn-sm btn-outline-warning pilih-pengguna" th:attr="data-no=${e.noPengenalan}">
+                <i class="bi bi-check2-circle"></i> Pilih
+              </button>
+            </td>
+          </tr>
+          <tr th:if="${page.empty}"><td colspan="5" class="text-center text-muted py-4">Tiada pengguna sepadan.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card-footer"><div th:replace="~{fragments/common :: pager(${page}, ${base}, ${q})}"></div></div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('.pilih-pengguna').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.getElementById('noPengenalan').value = b.dataset.no;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          document.getElementById('sebab').focus();
+        });
+      });
+    });
+  </script>
+</section>
+</body>
+</html>
