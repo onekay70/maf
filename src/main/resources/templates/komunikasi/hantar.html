@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Hantar Emel</title></head>
+<body>
+<section>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Hantar Emel</h3>
+    <a th:href="@{/admin/komunikasi/templat}" class="btn btn-outline-secondary"><i class="bi bi-file-earmark-richtext"></i> Urus templat</a>
+  </div>
+
+  <form id="hantarForm" th:action="@{${base}}" th:object="${form}" method="post" novalidate>
+    <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+      <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Ralat</div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Mesej -->
+      <div class="col-lg-7">
+        <div class="card h-100">
+          <div class="card-header"><h5 class="card-title mb-0">1. Mesej</h5></div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label">Guna templat <small class="text-muted">(pilihan; boleh disunting selepas dipilih)</small></label>
+              <select th:field="*{kodTemplat}" id="pilihTemplat" class="form-select">
+                <option value="">-- Tiada templat (tulis sendiri) --</option>
+                <option th:each="t : ${templatList}" th:value="${t.kod}" th:text="${t.nama}"
+                        th:attr="data-subjek=${t.subjek}, data-kandungan=${t.kandungan}, data-format=${t.format}">Templat</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Subjek</label>
+              <input type="text" th:field="*{subjek}" class="form-control" th:errorclass="is-invalid">
+              <div class="invalid-feedback" th:errors="*{subjek}"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Format</label>
+              <select th:field="*{format}" class="form-select" style="max-width:260px">
+                <option value="TEKS">TEKS</option>
+                <option value="HTML">HTML</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Kandungan</label>
+              <textarea th:field="*{kandungan}" rows="12" class="form-control" th:errorclass="is-invalid"></textarea>
+              <div class="invalid-feedback" th:errors="*{kandungan}"></div>
+            </div>
+            <div class="form-text">
+              Pemegang tempat:
+              <code th:each="p : ${pemegang}" th:text="${p}" class="me-2">{{nama}}</code>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Penerima -->
+      <div class="col-lg-5">
+        <div class="card h-100">
+          <div class="card-header"><h5 class="card-title mb-0">2. Penerima</h5></div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label">Semua pengguna aktif dalam peranan</label>
+              <select th:field="*{idPeranan}" class="form-select">
+                <option value="">-- Tiada --</option>
+                <option th:each="r : ${perananList}" th:value="${r.id}" th:text="${r.kod + ' - ' + r.keterangan}">Peranan</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Pengguna terpilih
+                <small class="text-muted">(tahan Ctrl/Cmd untuk pilih ramai)</small></label>
+              <input type="search" id="tapisPengguna" class="form-control form-control-sm mb-2" placeholder="Tapis nama / no. pengenalan...">
+              <select th:field="*{idPengguna}" id="senaraiPengguna" class="form-select" multiple size="8">
+                <option th:each="p : ${penggunaList}" th:value="${p.id}"
+                        th:text="${p.nama + ' (' + p.noPengenalan + ') - ' + p.emel}">Pengguna</option>
+              </select>
+              <div class="form-text"><span id="bilPengguna">0</span> dipilih</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Alamat emel lain <small class="text-muted">(asing dengan koma, ruang atau baris baru)</small></label>
+              <textarea th:field="*{alamatLain}" rows="3" class="form-control" placeholder="cth: nama@contoh.com, lain@contoh.com"></textarea>
+            </div>
+            <div class="small text-secondary">
+              Penerima daripada ketiga-tiga sumber digabungkan dan pendua dibuang.
+              Had <strong th:text="${had}">100</strong> penerima sekali hantar.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-primary btn-lg" id="btnHantar"><i class="bi bi-send"></i> Hantar</button>
+      <button type="button" id="btnPratonton" class="btn btn-outline-secondary btn-lg"><i class="bi bi-eye"></i> Pratonton</button>
+    </div>
+  </form>
+
+  <div th:replace="~{komunikasi/pratonton :: modal('/admin/komunikasi/hantar/pratonton')}"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var tpl = document.getElementById('pilihTemplat');
+      var form = document.getElementById('hantarForm');
+
+      tpl.addEventListener('change', function () {
+        var o = tpl.options[tpl.selectedIndex];
+        if (!o.value) return;
+        if (form.subjek.value || form.kandungan.value) {
+          if (!confirm('Gantikan subjek dan kandungan semasa dengan templat ini?')) { tpl.value = ''; return; }
+        }
+        form.subjek.value = o.dataset.subjek || '';
+        form.kandungan.value = o.dataset.kandungan || '';
+        form.format.value = o.dataset.format || 'TEKS';
+      });
+
+      var sel = document.getElementById('senaraiPengguna');
+      var bil = document.getElementById('bilPengguna');
+      function kira() { bil.textContent = Array.prototype.filter.call(sel.options, function (x) { return x.selected; }).length; }
+      sel.addEventListener('change', kira); kira();
+
+      document.getElementById('tapisPengguna').addEventListener('input', function (e) {
+        var q = e.target.value.toLowerCase();
+        Array.prototype.forEach.call(sel.options, function (o) {
+          o.hidden = q && o.text.toLowerCase().indexOf(q) === -1;
+        });
+      });
+
+      form.addEventListener('submit', function (e) {
+        if (!confirm('Hantar emel ini sekarang?')) e.preventDefault();
+      });
+    });
+  </script>
+</section>
+</body>
+</html>

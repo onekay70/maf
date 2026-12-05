@@ -1,0 +1,47 @@
+<div xmlns:th="http://www.thymeleaf.org">
+  <!-- Modal pratonton. Parameter url = endpoint POST pratonton. Borang induk mesti ada medan subjek, kandungan, format. -->
+  <div th:fragment="modal(url)">
+    <div class="modal fade" id="pratontonModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div>
+              <h5 class="modal-title mb-0">Pratonton emel</h5>
+              <small class="text-secondary">Subjek: <span id="pratontonSubjek"></span></small>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+          </div>
+          <div class="modal-body p-0">
+            <iframe id="pratontonFrame" sandbox="" style="width:100%;height:480px;border:0;background:#fff"></iframe>
+          </div>
+          <div class="modal-footer"><small class="text-secondary me-auto">Menggunakan data contoh (Nama Contoh).</small>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button></div>
+        </div>
+      </div>
+    </div>
+    <span id="pratontonUrl" class="d-none" th:attr="data-url=@{${url}}"></span>
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        var btn = document.getElementById('btnPratonton');
+        if (!btn) return;
+        var form = btn.closest('form');
+        var url = document.getElementById('pratontonUrl').dataset.url;
+        btn.addEventListener('click', function () {
+          var fd = new URLSearchParams();
+          ['_csrf', 'subjek', 'kandungan', 'format'].forEach(function (n) {
+            var el = form.elements[n];
+            if (el) fd.append(n, el.value);
+          });
+          fetch(url, { method: 'POST', body: fd, credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              document.getElementById('pratontonSubjek').textContent = d.subjek;
+              document.getElementById('pratontonFrame').srcdoc = d.html;
+              new bootstrap.Modal(document.getElementById('pratontonModal')).show();
+            })
+            .catch(function () { alert('Gagal memaparkan pratonton.'); });
+        });
+      });
+    </script>
+  </div>
+</div>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title th:text="${form.id == null} ? 'Tambah Templat Emel' : 'Edit Templat Emel'">Templat</title></head>
+<body>
+<section>
+  <h3 class="mb-3" th:text="${form.id == null} ? 'Tambah Templat Emel' : 'Edit Templat Emel'">Templat</h3>
+  <div class="card">
+    <form th:action="@{${base}}" th:object="${form}" method="post" novalidate>
+      <div class="card-body">
+        <input type="hidden" th:field="*{id}">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Kod</label>
+            <input type="text" th:field="*{kod}" class="form-control" th:errorclass="is-invalid" placeholder="CTH: PENGUMUMAN_RAYA">
+            <div class="invalid-feedback" th:errors="*{kod}"></div>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">Nama templat</label>
+            <input type="text" th:field="*{nama}" class="form-control" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{nama}"></div>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Subjek</label>
+            <input type="text" th:field="*{subjek}" class="form-control" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{subjek}"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Format</label>
+            <select th:field="*{format}" class="form-select" th:errorclass="is-invalid">
+              <option value="TEKS">TEKS (baris baru dikekalkan)</option>
+              <option value="HTML">HTML</option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{format}"></div>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Kandungan</label>
+            <textarea th:field="*{kandungan}" rows="12" class="form-control" th:errorclass="is-invalid"></textarea>
+            <div class="invalid-feedback" th:errors="*{kandungan}"></div>
+            <div class="form-text">
+              Pemegang tempat (diganti untuk setiap penerima):
+              <code th:each="p : ${pemegang}" th:text="${p}" class="me-2">{{nama}}</code>
+              Dalam format TEKS, semua aksara khas dipaparkan seadanya. Dalam format HTML, tag HTML anda digunakan
+              (nilai pemegang tempat tetap di-escape).
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="form-check">
+              <input type="checkbox" th:field="*{aktif}" class="form-check-input">
+              <label class="form-check-label" th:for="${#ids.prev('aktif')}">Aktif (boleh dipilih di skrin Hantar Emel)</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Simpan</button>
+        <button type="button" id="btnPratonton" class="btn btn-outline-secondary"><i class="bi bi-eye"></i> Pratonton</button>
+        <a th:href="@{${base}}" class="btn btn-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+  <div th:replace="~{komunikasi/pratonton :: modal('/admin/komunikasi/templat/pratonton')}"></div>
+</section>
+</body>
+</html>

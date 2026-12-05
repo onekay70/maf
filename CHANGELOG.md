@@ -4,6 +4,43 @@ Semua perubahan ketara pada projek **MyApp** (Spring Boot 4.2.0 + AdminLTE 4) di
 Versi terbaru di atas. Setiap versi (v3 dan seterusnya) dihantar sebagai *patch* yang di-extract ke atas projek sedia ada.
 
 ---
+
+## v11 — Hantar emel dari sistem + templat emel boleh diurus
+
+### Ditambah
+- **Templat Emel** (`/admin/komunikasi/templat`): tambah, edit, padam, carian, aktif/tidak aktif. Format TEKS atau HTML. Pemegang tempat `{{nama}}`, `{{noPengenalan}}`, `{{emel}}`, `{{tarikh}}`. Pratonton dalam modal. 5 templat asas disediakan (Selamat datang, Pengumuman, Notis penyelenggaraan, Peringatan kemas kini, Terima kasih).
+- **Hantar Emel** (`/admin/komunikasi/hantar`): pilih templat (pilihan) lalu sunting; penerima daripada tiga sumber yang digabungkan dan dinyahduplikasi: semua pengguna aktif dalam satu peranan, pengguna terpilih (dengan tapisan), dan alamat emel lain. Pratonton, pengesahan sebelum hantar, had penerima (`app.mail.had-penerima`, lalai 100).
+- Setiap emel direkod dalam **Log Emel** (jenis KOMUNIKASI); setiap penghantaran direkod dalam **Jejak Audit** (`HANTAR_EMEL`). Perubahan templat direkod melalui audit entiti.
+- **Swagger:** `/api/v1/emel-templat` (CRUD), `/api/v1/komunikasi/hantar` dan `/pratonton`.
+- Menu baharu: *Komunikasi* › *Hantar Emel*, *Templat Emel*.
+
+### Migrasi
+- `V12__emel_templat_dan_komunikasi.sql`.
+
+### Nota
+- Penghantaran dilakukan serentak dalam permintaan web (sesuai untuk puluhan penerima). Untuk kumpulan besar, pindahkan ke tugas latar belakang.
+- Emel sistem (pengaktifan akaun, reset kata laluan, OTP) kekal menggunakan fail templat dalam `templates/emel/` dan tidak diurus di sini.
+- Nilai pemegang tempat sentiasa di-escape; kandungan HTML ditulis oleh pentadbir dan dianggap dipercayai.
+
+### v10.1 (tampal di bawah seksyen v10)
+- Peranan kini dibaca daripada database setiap permintaan (bukan daripada authorities sesi log masuk): peranan baharu berkuat kuasa serta-merta; peranan yang dibuang atau akaun yang dinyahaktifkan terhenti serta-merta. Swagger menggunakan peranan aktif (bukan hasRole).
+
+## v10 — Pilih berbilang peranan (checkbox), peranan terakhir, sokongan pengguna
+
+### Ditambah
+- **Berbilang peranan melalui checkbox:** borang Pengguna kini ada senarai checkbox peranan (wajib pilih sekurang-kurangnya satu). Perubahan disegerakkan ke jadual `pengguna_peranan` (tambah/buang). Pentadbir tidak boleh membuang peranan ADMIN atau menyahaktifkan akaun sendiri.
+- **Peranan terakhir:** log masuk terus menggunakan peranan aktif terakhir (jadual `pilihan_pengguna`). Halaman Pilih Peranan hanya muncul jika belum ada pilihan terakhir yang sah. Penukaran melalui sidebar disimpan.
+- **Sokongan pengguna** (`/admin/sokongan`): pentadbir (peranan aktif ADMIN) log masuk sebagai pengguna lain dengan menaip No. Pengenalan atau memilih dari senarai. **Sebab wajib** (5–200 aksara). Akaun ADMIN, akaun sendiri dan akaun tidak aktif tidak boleh disokong.
+  - Sepanduk kuning "Mod sokongan" dengan butang **Tamat sokongan** pada setiap halaman.
+  - Semua tindakan direkod atas nama pentadbir: lajur audit (`id_daftar`, `id_kemaskini`) dan Jejak Audit memaparkan `admin (sokongan: pengguna)`. Mula dan tamat direkod sebagai `SOKONGAN_MULA` / `SOKONGAN_TAMAT`.
+  - Peranan terakhir pengguna yang disokong tidak diubah oleh sesi sokongan.
+
+### Migrasi
+- `V11__sokongan_dan_peranan_terakhir.sql`: `pilihan_pengguna`; menu *Sokongan Pengguna* (ADMIN).
+
+### Nota
+- OTP tidak diminta semasa memulakan sokongan (pentadbir sudah disahkan). Log keluar semasa mod sokongan direkod sebagai pengguna yang disokong.
+
 ## v9 — Akses URL ikut Capaian Modul, hierarki kod, peranan aktif
 
 ### Ditambah
