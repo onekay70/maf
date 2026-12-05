@@ -25,7 +25,7 @@ public class EmelService {
     @Value("${app.mail.enabled:true}") private boolean enabled;
     @Value("${app.mail.from:noreply@myapp.local}") private String from;
     @Value("${app.mail.dev-log:false}") private boolean devLog;
-    @Value("${app.base-url:http://localhost:8080}") private String baseUrl;
+    @Value("${app.base-url:http://localhost:8084}") private String baseUrl;
 
     public EmelService(ObjectProvider<JavaMailSender> senderProvider, TemplateEngine engine, LogEmelService logEmel) {
         this.senderProvider = senderProvider;
@@ -34,23 +34,31 @@ public class EmelService {
     }
 
     public void hantarAktivasi(Pengguna p, String token) {
-        hantar(p, "Aktifkan akaun anda", "emel/aktivasi", "AKTIVASI",
+        hantarKe(p.getEmel(), p.getNoPengenalan(), "Aktifkan akaun anda", "emel/aktivasi", "AKTIVASI",
                 Map.of("nama", p.getNama(), "pautan", baseUrl + "/aktifkan?token=" + token));
     }
 
     public void hantarReset(Pengguna p, String token) {
-        hantar(p, "Tetapkan semula kata laluan", "emel/reset", "RESET",
+        hantarKe(p.getEmel(), p.getNoPengenalan(), "Tetapkan semula kata laluan", "emel/reset", "RESET",
                 Map.of("nama", p.getNama(), "pautan", baseUrl + "/reset-kata-laluan?token=" + token));
     }
 
     public void hantarOtp(Pengguna p, String otp, int minit) {
-        hantar(p, "Kod OTP log masuk anda", "emel/otp", "OTP",
+        hantarKe(p.getEmel(), p.getNoPengenalan(), "Kod OTP log masuk anda", "emel/otp", "OTP",
                 Map.of("nama", p.getNama(), "otp", otp, "minit", minit));
     }
 
-    private void hantar(Pengguna p, String subjek, String templat, String jenis, Map<String, Object> data) {
-        String kepada = p.getEmel();
-        String oleh = p.getNoPengenalan();
+    /** Hantar pautan pengesahan ke ALAMAT BAHARU (emel lama kekal sehingga disahkan). */
+    public void hantarTukarEmel(Pengguna p, String emelBaru, String token) {
+        hantarKe(emelBaru, p.getNoPengenalan(), "Sahkan emel baharu anda", "emel/tukar-emel", "TUKAR_EMEL",
+                Map.of("nama", p.getNama(),
+                        "emelLama", p.getEmel() == null ? "" : p.getEmel(),
+                        "emelBaru", emelBaru,
+                        "pautan", baseUrl + "/sahkan-emel?token=" + token));
+    }
+
+    private void hantarKe(String kepada, String oleh, String subjek, String templat, String jenis,
+                          Map<String, Object> data) {
         if (devLog) {
             log.info("[DEV-EMEL] kepada={} subjek={} data={}", kepada, subjek, data);
         }
@@ -59,7 +67,7 @@ public class EmelService {
             return;
         }
         try {
-            if (kepada == null || kepada.isBlank()) throw new IllegalStateException("Pengguna tiada alamat emel");
+            if (kepada == null || kepada.isBlank()) throw new IllegalStateException("Tiada alamat emel");
             JavaMailSender sender = senderProvider.getIfAvailable();
             if (sender == null) throw new IllegalStateException("JavaMailSender tidak dikonfigurasi");
 

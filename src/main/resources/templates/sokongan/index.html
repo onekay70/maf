@@ -3,7 +3,7 @@
 <head><title>Sokongan Pengguna</title></head>
 <body>
 <section>
-  <h3 class="mb-3">Sokongan Pengguna</h3>
+  <div th:replace="~{fragments/page :: header('Sokongan Pengguna', 'Sokongan')}"></div>
 
   <div class="alert alert-info small">
     <i class="bi bi-info-circle"></i>
@@ -13,7 +13,7 @@
   </div>
 
   <div class="card mb-4">
-    <div class="card-header"><h5 class="card-title mb-0">Mula sokongan</h5></div>
+    <div class="card-header"><h3 class="card-title mb-0">Mula sokongan</h3></div>
     <form th:action="@{/admin/sokongan/mula}" method="post">
       <div class="card-body">
         <div class="row g-3">
@@ -35,15 +35,10 @@
   </div>
 
   <div class="card">
-    <div class="card-header">
-      <div class="d-flex justify-content-between align-items-center">
-        <h5 class="card-title mb-0">Senarai pengguna</h5>
-      </div>
-      <div class="mt-2"><div th:replace="~{fragments/common :: search(${base}, ${q})}"></div></div>
-    </div>
+    <div th:replace="~{fragments/common :: listHeader('Senarai Pengguna', ${base}, ${q}, false)}"></div>
     <div class="card-body p-0 table-responsive">
-      <table class="table table-striped table-hover table-sm mb-0 align-middle">
-        <thead><tr><th>No. Pengenalan</th><th>Nama</th><th>Emel</th><th>No. Telefon</th><th></th></tr></thead>
+      <table class="table table-striped table-hover mb-0 align-middle">
+        <thead><tr><th>No. Pengenalan</th><th>Nama</th><th>Emel</th><th>No. Telefon</th><th class="text-end">Tindakan</th></tr></thead>
         <tbody>
           <tr th:each="e : ${page.content}">
             <td th:text="${e.noPengenalan}"></td>

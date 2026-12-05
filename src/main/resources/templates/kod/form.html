@@ -3,52 +3,76 @@
 <head><title th:text="(${form.id == null} ? 'Tambah Kod ' : 'Edit Kod ') + ${jenis.label}">Borang</title></head>
 <body>
 <section>
-  <h3 class="mb-3" th:text="(${form.id == null} ? 'Tambah Kod ' : 'Edit Kod ') + ${jenis.label}">Borang</h3>
-  <div class="card">
-    <form th:action="@{${base}}" th:object="${form}" method="post" novalidate>
-      <div class="card-body" id="kodForm" th:attr="data-url=@{${base}}">
-        <input type="hidden" th:field="*{id}">
+  <div th:replace="~{fragments/page :: header(${(form.id == null ? 'Tambah Kod ' : 'Edit Kod ') + jenis.label}, 'Kod')}"></div>
 
-        <!-- Dropdown berantai: pilihan terakhir dihantar sebagai idInduk -->
-        <th:block th:each="a, st : ${ancestors}">
-          <div class="mb-3">
-            <label class="form-label" th:text="${a.label}">Induk</label>
-            <select class="form-select kod-anc" th:attr="data-slug=${a.slug}"
-                    th:name="${st.last} ? 'idInduk' : null"
-                    th:classappend="${st.last and #fields.hasErrors('idInduk')} ? 'is-invalid'">
-              <option value="">-- Pilih --</option>
-              <option th:each="o : ${pilihan[st.index]}" th:value="${o.id}" th:text="${o.kod + ' - ' + o.keterangan}"
-                      th:selected="${rantai != null and st.index < rantai.size() and rantai[st.index] == o.id}"></option>
-            </select>
-            <div class="invalid-feedback" th:if="${st.last}" th:errors="*{idInduk}"></div>
+  <div class="row g-4">
+    <!-- Nav jenis kod (gaya halaman Settings AdminLTE) -->
+    <div class="col-lg-3">
+      <div class="card">
+        <div class="card-header"><h3 class="card-title mb-0"><i class="bi bi-tags me-2"></i>Jenis Kod</h3></div>
+        <div class="list-group list-group-flush">
+          <a th:each="j : ${jenisSemua}" th:href="@{'/admin/kod/' + ${j.slug}}"
+             class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+             th:classappend="${j.slug == jenis.slug} ? 'active'">
+            <span th:text="${j.label}">Jenis</span>
+            <i class="bi bi-chevron-right small"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-9">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title mb-0"
+              th:text="${form.id == null ? 'Tambah Rekod' : 'Edit Rekod'}">Borang</h3>
+        </div>
+        <form th:action="@{${base}}" th:object="${form}" method="post" novalidate>
+          <div class="card-body" id="kodForm" th:attr="data-url=@{${base}}">
+            <input type="hidden" th:field="*{id}">
+
+            <!-- Dropdown berantai: pilihan terakhir dihantar sebagai idInduk -->
+            <th:block th:each="a, st : ${ancestors}">
+              <div class="mb-3">
+                <label class="form-label" th:text="${a.label}">Induk</label>
+                <select class="form-select kod-anc" th:attr="data-slug=${a.slug}"
+                        th:name="${st.last} ? 'idInduk' : null"
+                        th:classappend="${st.last and #fields.hasErrors('idInduk')} ? 'is-invalid'">
+                  <option value="">-- Pilih --</option>
+                  <option th:each="o : ${pilihan[st.index]}" th:value="${o.id}" th:text="${o.kod + ' - ' + o.keterangan}"
+                          th:selected="${rantai != null and st.index < rantai.size() and rantai[st.index] == o.id}"></option>
+                </select>
+                <div class="invalid-feedback" th:if="${st.last}" th:errors="*{idInduk}"></div>
+              </div>
+            </th:block>
+
+            <div class="mb-3">
+              <label class="form-label">Kod</label>
+              <input type="text" th:field="*{kod}" class="form-control" th:errorclass="is-invalid">
+              <div class="invalid-feedback" th:errors="*{kod}"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Keterangan</label>
+              <input type="text" th:field="*{keterangan}" class="form-control" th:errorclass="is-invalid">
+              <div class="invalid-feedback" th:errors="*{keterangan}"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Turutan</label>
+              <input type="number" th:field="*{turutan}" class="form-control" th:errorclass="is-invalid">
+              <div class="invalid-feedback" th:errors="*{turutan}"></div>
+            </div>
+            <div class="form-check mb-3">
+              <input type="checkbox" th:field="*{flagAktif}" class="form-check-input">
+              <label class="form-check-label" th:for="${#ids.prev('flagAktif')}">Aktif</label>
+            </div>
           </div>
-        </th:block>
-
-        <div class="mb-3">
-          <label class="form-label">Kod</label>
-          <input type="text" th:field="*{kod}" class="form-control" th:errorclass="is-invalid">
-          <div class="invalid-feedback" th:errors="*{kod}"></div>
-        </div>
-        <div class="mb-3">
-          <label class="form-label">Keterangan</label>
-          <input type="text" th:field="*{keterangan}" class="form-control" th:errorclass="is-invalid">
-          <div class="invalid-feedback" th:errors="*{keterangan}"></div>
-        </div>
-        <div class="mb-3">
-          <label class="form-label">Turutan</label>
-          <input type="number" th:field="*{turutan}" class="form-control" th:errorclass="is-invalid">
-          <div class="invalid-feedback" th:errors="*{turutan}"></div>
-        </div>
-        <div class="form-check mb-3">
-          <input type="checkbox" th:field="*{flagAktif}" class="form-check-input">
-          <label class="form-check-label" th:for="${#ids.prev('flagAktif')}">Aktif</label>
-        </div>
+          <div class="card-footer">
+            <button type="submit" class="btn btn-primary">Simpan</button>
+            <a th:href="@{${base}}" class="btn btn-secondary">Batal</a>
+          </div>
+        </form>
       </div>
-      <div class="card-footer">
-        <button type="submit" class="btn btn-primary">Simpan</button>
-        <a th:href="@{${base}}" class="btn btn-secondary">Batal</a>
-      </div>
-    </form>
+    </div>
   </div>
 
   <script>

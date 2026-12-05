@@ -4,13 +4,11 @@
 <body>
 <section>
   <style>.audit-detail { white-space: pre-line; max-width: 480px; font-size: .8rem; }</style>
-  <h3 class="mb-3">Jejak Audit</h3>
+  <div th:replace="~{fragments/page :: header('Jejak Audit', 'Jejak Audit')}"></div>
   <div class="card">
-    <div class="card-header">
-      <div th:replace="~{fragments/common :: search(${base}, ${q})}"></div>
-    </div>
+    <div th:replace="~{fragments/common :: listHeader('Log Jejak Audit', ${base}, ${q}, false)}"></div>
     <div class="card-body p-0 table-responsive">
-      <table class="table table-striped table-hover table-sm mb-0 align-middle">
+      <table class="table table-striped table-hover mb-0 align-middle">
         <thead><tr><th>ID</th><th>Tarikh</th><th>Pengguna</th><th>Tindakan</th><th>Entiti</th><th>ID Entiti</th><th>Butiran (lama &rarr; baru)</th><th>IP</th></tr></thead>
         <tbody>
           <tr th:each="e : ${page.content}">

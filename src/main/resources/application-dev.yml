@@ -1,0 +1,20 @@
+# ============================================================
+#  Profil PEMBANGUNAN. Aktifkan dengan: SPRING_PROFILES_ACTIVE=dev
+#  Menggunakan Mailpit (docker compose) dan mencetak OTP ke log.
+# ============================================================
+spring:
+  thymeleaf:
+    cache: false
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USER:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
+      mail.smtp.starttls.required: false
+
+app:
+  mail:
+    dev-log: true          # papar OTP / pautan dalam log — JANGAN guna di production

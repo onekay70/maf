@@ -90,6 +90,37 @@ public class AkaunService {
         return true;
     }
 
+    // ---------------------------------------------------------------- tukar emel
+
+    /** Cipta token pengesahan untuk emel baharu; emel lama kekal sehingga disahkan. */
+    public String mintaTukarEmel(Pengguna p, String emelBaru) {
+        ResetToken t = new ResetToken();
+        t.setPengguna(p);
+        t.setJenis(ResetToken.EMEL);
+        t.setEmelBaharu(emelBaru);
+        t.setToken(UUID.randomUUID().toString().replace("-", "") + UUID.randomUUID().toString().replace("-", ""));
+        t.setTamatTempoh(LocalDateTime.now().plusMinutes(30));
+        tokenRepo.save(t);
+        return t.getToken();
+    }
+
+    /** @return emel baharu jika token sah dan berjaya ditukar */
+    public Optional<String> sahkanEmel(String token) {
+        if (token == null || token.isBlank()) return Optional.empty();
+        Optional<ResetToken> opt = tokenRepo.findByTokenAndJenis(token, ResetToken.EMEL).filter(this::sah);
+        if (opt.isEmpty()) return Optional.empty();
+        ResetToken t = opt.get();
+        Pengguna p = t.getPengguna();
+        String emel = t.getEmelBaharu();
+        if (emel == null || emel.isBlank()) return Optional.empty();
+        if (penggunaRepo.existsByEmelIgnoreCaseAndIdNot(emel, p.getId())) return Optional.empty();
+        p.setEmel(emel);
+        penggunaRepo.save(p);
+        t.setDigunakan(true);
+        tokenRepo.save(t);
+        return Optional.of(emel);
+    }
+
     private boolean sah(ResetToken t) {
         return !t.isDigunakan() && t.getTamatTempoh().isAfter(LocalDateTime.now());
     }

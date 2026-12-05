@@ -3,18 +3,13 @@
 <head><title th:text="'Senarai Peranan'">Senarai</title></head>
 <body>
 <section>
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="mb-0" th:text="'Senarai Peranan'">Senarai</h3>
-    <a th:href="@{${base} + '/new'}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah</a>
-  </div>
+  <div th:replace="~{fragments/page :: header('Peranan', 'Peranan')}"></div>
   <div class="card">
-    <div class="card-header">
-      <div th:replace="~{fragments/common :: search(${base}, ${q})}"></div>
-    </div>
+    <div th:replace="~{fragments/common :: listHeader('Senarai Peranan', ${base}, ${q}, true)}"></div>
     <div class="card-body p-0 table-responsive">
-      <table class="table table-striped table-hover table-sm mb-0 align-middle">
+      <table class="table table-striped table-hover mb-0 align-middle">
         <thead>
-          <tr><th>ID</th><th>Kod</th><th>Keterangan</th><th:block th:replace="~{fragments/common :: auditHead}"></th:block><th></th></tr>
+          <tr><th>ID</th><th>Kod</th><th>Keterangan</th><th:block th:replace="~{fragments/common :: auditHead}"></th:block><th class="text-end">Tindakan</th></tr>
         </thead>
         <tbody>
           <tr th:each="e : ${page.content}">

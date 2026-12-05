@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 public class ResetToken {
     public static final String RESET = "RESET";
     public static final String AKTIVASI = "AKTIVASI";
+    public static final String EMEL = "EMEL";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -30,6 +31,10 @@ public class ResetToken {
     @Column(nullable = false, length = 20)
     private String jenis = RESET;
 
+    /** Emel baharu yang menunggu pengesahan (hanya untuk jenis EMEL). */
+    @Column(name = "emel_baharu", length = 150)
+    private String emelBaharu;
+
     public Long getId() { return id; }
     public Pengguna getPengguna() { return pengguna; }
     public void setPengguna(Pengguna pengguna) { this.pengguna = pengguna; }
@@ -41,4 +46,6 @@ public class ResetToken {
     public void setDigunakan(boolean digunakan) { this.digunakan = digunakan; }
     public String getJenis() { return jenis; }
     public void setJenis(String jenis) { this.jenis = jenis; }
+    public String getEmelBaharu() { return emelBaharu; }
+    public void setEmelBaharu(String emelBaharu) { this.emelBaharu = emelBaharu; }
 }

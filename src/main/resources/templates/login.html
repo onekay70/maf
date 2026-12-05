@@ -24,6 +24,8 @@
           <div th:if="${param.aktif}" class="alert alert-success">Akaun diaktifkan. Sila log masuk.</div>
           <div th:if="${param.aktiftidaksah}" class="alert alert-danger">Pautan pengaktifan tidak sah atau telah tamat tempoh.</div>
           <div th:if="${param.reset}" class="alert alert-success">Kata laluan dikemas kini. Sila log masuk.</div>
+          <div th:if="${param.emel}" class="alert alert-success">Emel akaun berjaya dikemas kini. Sila log masuk.</div>
+          <div th:if="${param.emeltidaksah}" class="alert alert-danger">Pautan pengesahan emel tidak sah atau telah tamat tempoh.</div>
           <form th:action="@{/login}" method="post">
             <div class="mb-3">
               <label class="form-label">No. Pengenalan</label>

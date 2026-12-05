@@ -25,7 +25,9 @@ export MAIL_FROM='nama.kau@gmail.com'
 export JWT_SECRET='tukar-dengan-rahsia-rawak-yang-panjang-min-32-aksara'
 
 # --- Lain-lain ---
-export APP_BASE_URL='http://localhost:8080'
+export APP_BASE_URL='http://localhost:8084'
+# Profil dev: Mailpit (localhost:1025) + log OTP. Buang baris ini untuk guna SMTP sebenar.
+export SPRING_PROFILES_ACTIVE='dev'
 export CORS_ORIGINS='http://localhost:3000,http://localhost:5173'
 # export CAPTCHA_SITE_KEY='kunci-turnstile-sebenar'
 # export CAPTCHA_SECRET='rahsia-turnstile-sebenar'

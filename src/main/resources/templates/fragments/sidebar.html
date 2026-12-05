@@ -1,7 +1,10 @@
 <aside xmlns:th="http://www.thymeleaf.org" th:fragment="sidebar"
        class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
   <div class="sidebar-brand">
-    <a th:href="@{/dashboard}" class="brand-link"><span class="brand-text fw-light">MyApp Admin</span></a>
+    <a th:href="@{/dashboard}" class="brand-link flex-column text-center">
+      <img src="/android-chrome-512x512.png" alt="Logo MyApp" class="brand-image">
+      <span class="brand-text fw-light">MyApp Admin</span>
+    </a>
   </div>
   <div class="sidebar-wrapper">
 
@@ -19,6 +22,8 @@
          th:if="${perananAktif != null and (perananList == null or perananList.size() <= 1)}">
       <i class="bi bi-person-badge me-1"></i><span th:text="${perananAktif}">PERANAN</span>
     </div>
+
+    <hr class="sidebar-pemisah">
 
     <nav class="mt-2">
       <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu" data-accordion="false">
@@ -44,5 +49,11 @@
         </li>
       </ul>
     </nav>
+
+    <div class="p-3 mt-auto">
+      <a th:href="@{/admin/dokumentasi}" class="btn btn-outline-secondary w-100">
+        <i class="bi bi-book me-1"></i>Dokumentasi
+      </a>
+    </div>
   </div>
 </aside>

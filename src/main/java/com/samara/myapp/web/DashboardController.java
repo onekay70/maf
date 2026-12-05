@@ -57,6 +57,7 @@ public class DashboardController {
         if (admin) {
             List<Peranan> semua = perananRepo.findAll();
             m.addAttribute("penggunaCount", penggunaRepo.count());
+            m.addAttribute("aktifCount", penggunaRepo.countByAktifTrue());
             m.addAttribute("perananCount", semua.size());
             m.addAttribute("modulCount", modulRepo.count());
             m.addAttribute("labels", semua.stream().map(Peranan::getKod).toList());

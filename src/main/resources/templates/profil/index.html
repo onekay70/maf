@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Profil Saya</title></head>
+<body>
+<section>
+  <div th:replace="~{fragments/page :: header('Profil Saya', 'Profil')}"></div>
+  <div th:replace="~{profil/kandungan :: kandungan}"></div>
+</section>
+</body>
+</html>

@@ -5,6 +5,48 @@ Versi terbaru di atas. Setiap versi (v3 dan seterusnya) dihantar sebagai *patch*
 
 ---
 
+## v15 — v14 berfungsi sepenuhnya, pengesahan emel, hardening konfigurasi
+
+### Diperbaiki
+- **Buka kunci akaun** kini benar-benar memadam rekod `percubaan_login` (sebelum ini `save()` kosong = no-op). Skrin Kawalan Akaun memaparkan bilangan cubaan gagal dan masa kunci, serta butang buka kunci.
+- **Profil Saya & Kawalan Akaun** kini ada menu dan capaian (migrasi V16): Profil untuk **semua** peranan, Kawalan Akaun untuk ADMIN — sebelum ini tiada menu dan pengguna bukan-ADMIN menerima 403.
+- **Audit Profil** merekod argumen yang betul: `UBAH_PROFIL` / `TUKAR_KATA_LALUAN`, entiti `PENGGUNA` (sebelum ini nama pengguna masuk ke lajur `tindakan`).
+- **`MAIL_HOST` / `MAIL_PORT`** kini dihormati; profil `dev` menghantar ke Mailpit (`localhost:1025`).
+- **`app.base-url`** lalai `http://localhost:8084` (sepadan `server.port`); sebelum ini 8080.
+- **ProdGuard** menyemak `app.captcha.secret` (nama sifat yang betul) — kunci ujian tidak lagi terlepas ke production.
+- Had panjang emel diselaraskan 150 aksara pada entiti, DB dan borang (sebelum ini 101–150 aksara menyebabkan ralat 500).
+- Cache Thymeleaf dihidupkan secara lalai; hanya profil `dev` mematikannya.
+- `app.mail.dev-log` lalai **false**; hanya profil `dev` menghidupkannya.
+- Hierarki modul: kitaran disekat semasa simpan dan traversal menu dihadkan 20 aras (elak gelung tak terhingga).
+- Kadar had & audit kini boleh menggunakan IP sebenar melalui `FORWARD_HEADERS_STRATEGY` (lalai `none`).
+
+### Ditambah
+- **Pengesahan tukar emel**: perlukan kata laluan semasa; token 30 minit dihantar ke emel **baharu** (`token_reset.emel_baharu`, templat `emel/tukar-emel`); emel lama kekal sehingga disahkan.
+- **Penamatan sesi**: tukar kata laluan menamatkan sesi lain; nyahaktif akaun menamatkan semua sesi (SessionRegistry).
+- **Pembersihan berjadual** (03:30) untuk OTP, token dan rekod kunci yang tamat.
+- **Ujian unit** (12) untuk audit profil, pengesahan emel, ProdGuard, hierarki menu dan slug; CI GitHub Actions (`mvn verify`).
+- `.gitattributes`; `uploads/` dan `run-local.sh` diabaikan oleh git.
+
+### Keselamatan
+- `run-local.sh` (rahsia sebenar) tidak lagi di-track. **Putar semula** Gmail App Password, `JWT_SECRET` dan kata laluan DB kerana nilainya masih ada dalam sejarah git.
+
+### Migrasi
+- `V16__menu_profil_kawalan_dan_emel.sql`.
+
+### Belum dilaksanakan (fasa seterusnya)
+- CSP `enforce` + SRI/pin versi CDN, JWT `token_version`/refresh, cache menu/peranan, templat ralat tersuai, penulisan semula sejarah git.
+
+## v14 — Skrin Profil + tukar kata laluan + kawalan akaun
+
+### Ditambah
+- **Profil Saya** (`/admin/profil`): sunting nama, emel dan telefon sendiri; tukar kata laluan sendiri (semak kata laluan semasa, sahkan padan, mesti berbeza daripada semasa). Direkod dalam Jejak Audit (`UBAH_PROFIL`, `TUKAR_KATA_LALUAN`).
+- **Kawalan Akaun** (`/admin/kawalan-akaun`): senarai pengguna dengan status, percubaan gagal dan masa dikunci; butang buka kunci, nyahaktif dan aktifkan. Hanya ADMIN. Direkod dalam Jejak Audit (`BUKA_KUNCI`, `NYAHAKTIF_AKAUN`, `AKTIFKAN_AKAUN`).
+- Migrasi `V15__profil_dan_kawalan_akaun.sql` (indeks tambahan pada pengguna aktif).
+
+### Nota
+- Tukar kata laluan tidak memaksa log keluar sesi lain (belum dilaksanakan).
+- Nyahaktif akaun tidak memutuskan sesi yang sedang hidup (perlu log keluar).
+
 ## v13 — Hardening production + Tetapan Sistem
 
 ### Ditambah

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Carian</title></head>
+<body>
+<section>
+  <div th:replace="~{fragments/page :: header('Carian Global', 'Carian')}"></div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <form th:action="@{/admin/carian}" method="get" class="d-flex gap-2" role="search">
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input type="search" name="q" th:value="${q}" class="form-control" placeholder="Cari modul atau pengguna..."
+                 aria-label="Kata kunci carian" autofocus>
+        </div>
+        <button class="btn btn-primary" type="submit">Cari</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-header"><h3 class="card-title mb-0"><i class="bi bi-grid me-2"></i>Modul</h3></div>
+        <div class="list-group list-group-flush" th:if="${!#lists.isEmpty(modul)}">
+          <a th:each="md : ${modul}" th:href="@{${md.url}}"
+             class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+            <i th:class="${md.ikon}"></i><span th:text="${md.label}">Modul</span>
+            <i class="bi bi-chevron-right ms-auto small"></i>
+          </a>
+        </div>
+        <div class="card-body text-secondary small" th:if="${#lists.isEmpty(modul)}">
+          <span th:if="${q == ''}">Taip kata kunci untuk mencari modul.</span>
+          <span th:if="${q != ''}">Tiada modul sepadan dengan "<span th:text="${q}">kata kunci</span>".</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6" th:if="${isAdmin}">
+      <div class="card h-100">
+        <div class="card-header"><h3 class="card-title mb-0"><i class="bi bi-people me-2"></i>Pengguna</h3></div>
+        <div class="list-group list-group-flush" th:if="${pengguna != null and !#lists.isEmpty(pengguna)}">
+          <a th:each="p : ${pengguna}" th:href="@{'/admin/pengguna/' + ${p.id} + '/edit'}"
+             class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary fw-semibold"
+                  style="width: 28px; height: 28px; font-size: .75rem"
+                  th:text="${#strings.isEmpty(p.nama) ? '?' : #strings.toUpperCase(#strings.substring(p.nama, 0, 1))}">A</span>
+            <span>
+              <span class="fw-semibold" th:text="${p.nama}">Nama</span>
+              <small class="text-secondary d-block" th:text="${p.noPengenalan + ' · ' + p.emel}">ID</small>
+            </span>
+            <i class="bi bi-chevron-right ms-auto small"></i>
+          </a>
+        </div>
+        <div class="card-body text-secondary small" th:if="${pengguna == null or #lists.isEmpty(pengguna)}">
+          <span th:if="${q == ''}">Taip kata kunci untuk mencari pengguna.</span>
+          <span th:if="${q != ''}">Tiada pengguna sepadan.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

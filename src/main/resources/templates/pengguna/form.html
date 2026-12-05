@@ -3,7 +3,7 @@
 <head><title th:text="${form.id == null} ? 'Tambah Pengguna' : 'Edit Pengguna'">Borang</title></head>
 <body>
 <section>
-  <h3 class="mb-3" th:text="${form.id == null} ? 'Tambah Pengguna' : 'Edit Pengguna'">Borang</h3>
+  <div th:replace="~{fragments/page :: header(${form.id == null ? 'Tambah Pengguna' : 'Edit Pengguna'}, 'Pengguna')}"></div>
   <div class="card">
     <form th:action="@{${base}}" th:object="${form}" method="post" novalidate>
       <div class="card-body">

@@ -163,6 +163,48 @@ body::before {
 /* ---------- Swagger dalam admin ---------- */
 .swagger-wrap { border-radius: 0 0 var(--radius-lg) var(--radius-lg); overflow: hidden; }
 
+/* ---------- Kotak Dashboard v2 (kaca berwarna) ---------- */
+.small-box.kaca {
+  background: var(--glass-bg) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow), var(--glass-hl);
+  overflow: hidden;
+}
+.small-box.kaca .inner { padding: 1rem 1.15rem; }
+.small-box.kaca .small-box-footer {
+  background: rgba(127,127,127,.10); border-top: 1px solid var(--glass-border);
+  color: var(--bs-body-color); text-decoration: none; padding: .45rem 0;
+}
+.small-box.kaca .small-box-footer:hover { background: rgba(127,127,127,.16); }
+.small-box.kaca .small-box-icon { opacity: .22; }
+.info-box {
+  background: var(--glass-bg) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow), var(--glass-hl);
+}
+.info-box .info-box-icon { border-radius: 14px; }
+.progress { background-color: rgba(127,127,127,.18); border-radius: 999px; }
+.progress-bar { border-radius: 999px; }
+.card .list-group-item { background: transparent; border-color: var(--glass-border); }
+.card .list-group-item.active { background: var(--bs-primary); border-color: var(--bs-primary); color: #fff; }
+.card .list-group-item.active .text-secondary { color: rgba(255,255,255,.75) !important; }
+
+/* ---------- Kepala halaman, kad & jadual gaya AdminLTE ---------- */
+.app-content-header { padding: 0 0 .75rem; }
+.app-content-header h3 { font-weight: 600; letter-spacing: -.02em; }
+.app-content-header .breadcrumb { font-size: .85rem; }
+.app-content-header .breadcrumb a { color: var(--bs-secondary-color); text-decoration: none; }
+.app-content-header .breadcrumb a:hover { color: var(--bs-primary); }
+.card-title { font-weight: 600; }
+.table > thead th { font-weight: 600; color: var(--bs-secondary-color); white-space: nowrap; }
+.table > tbody > tr > td { vertical-align: middle; }
+
 /* ---------- Sandaran ---------- */
 @media (prefers-reduced-transparency: reduce) {
   html[data-bs-theme] { --glass-bg: var(--bs-body-bg); --glass-bg-strong: var(--bs-body-bg); --glass-input: var(--bs-body-bg); --glass-blur: 0px; }

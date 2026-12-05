@@ -3,8 +3,8 @@
 <head><title>Hantar Emel</title></head>
 <body>
 <section>
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="mb-0">Hantar Emel</h3>
+  <div th:replace="~{fragments/page :: header('Hantar Emel', 'Komunikasi')}"></div>
+  <div class="d-flex justify-content-end mb-3">
     <a th:href="@{/admin/komunikasi/templat}" class="btn btn-outline-secondary"><i class="bi bi-file-earmark-richtext"></i> Urus templat</a>
   </div>
 

@@ -6,6 +6,7 @@ import com.samara.myapp.service.CaptchaService;
 import com.samara.myapp.service.EmelService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -57,6 +58,22 @@ public class AuthController {
     @GetMapping("/aktifkan")
     public String aktifkan(@RequestParam(defaultValue = "") String token) {
         return akaun.aktifkan(token) ? "redirect:/login?aktif" : "redirect:/login?aktiftidaksah";
+    }
+
+    /** Pautan pengesahan emel baharu (dihantar ke alamat baharu). */
+    @GetMapping("/sahkan-emel")
+    public String sahkanEmel(@RequestParam(defaultValue = "") String token,
+                             Authentication auth, RedirectAttributes ra) {
+        boolean ok = akaun.sahkanEmel(token).isPresent();
+        boolean logMasuk = auth != null && auth.isAuthenticated()
+                && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken);
+        if (logMasuk) {
+            ra.addFlashAttribute(ok ? "msg" : "err", ok
+                    ? "Emel berjaya dikemas kini."
+                    : "Pautan pengesahan tidak sah, telah tamat tempoh, atau emel sudah digunakan.");
+            return "redirect:/admin/profil";
+        }
+        return ok ? "redirect:/login?emel" : "redirect:/login?emeltidaksah";
     }
 
     // ---- Lupa kata laluan

@@ -7,8 +7,10 @@ out/
 *.war
 *.log
 !.mvn/wrapper/maven-wrapper.jar
+
+# ===== Skrip rahsia tempatan (JANGAN commit nilai sebenar) =====
+run-local.sh
 run-local.bat
-run-local.example.bat
 
 # ===== Maven wrapper =====
 .mvn/timing.properties
@@ -30,6 +32,7 @@ secrets/
 *.keystore
 
 # ===== Data tempatan =====
+uploads/
 data/
 pgdata/
 *.db

@@ -68,6 +68,19 @@ public class ModulController {
         if (form.getId() != null && form.getId().equals(form.getIdModul())) {
             br.rejectValue("idModul", "self", "Modul induk tidak boleh diri sendiri");
         }
+        // Halang kitaran hierarki (A induk B, B induk A) yang akan menyebabkan menu gelung tak terhingga
+        if (form.getId() != null && form.getIdModul() != null && !br.hasFieldErrors("idModul")) {
+            Modul induk = repo.findById(form.getIdModul()).orElse(null);
+            int kedalaman = 0;
+            while (induk != null && kedalaman++ < 50) {
+                if (induk.getId().equals(form.getId())) {
+                    br.rejectValue("idModul", "kitaran",
+                            "Modul induk ini berada di bawah modul berkenaan (kitaran hierarki).");
+                    break;
+                }
+                induk = induk.getParent();
+            }
+        }
         if (br.hasErrors()) {
             options(m);
             return "modul/form";

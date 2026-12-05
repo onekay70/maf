@@ -7,12 +7,19 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface PenggunaRepository extends JpaRepository<Pengguna, Long> {
     Optional<Pengguna> findByNoPengenalan(String noPengenalan);
     Optional<Pengguna> findFirstByEmelIgnoreCase(String emel);
     boolean existsByNoPengenalan(String noPengenalan);
+    boolean existsByEmelIgnoreCaseAndIdNot(String emel, Long id);
+    long countByAktifTrue();
+
+    /** Carian global pantadbir: nama, no. pengenalan atau emel (maks 10). */
+    List<Pengguna> findTop10ByNamaContainingIgnoreCaseOrNoPengenalanContainingIgnoreCaseOrEmelContainingIgnoreCase(
+            String nama, String noPengenalan, String emel);
     Page<Pengguna> findByNoPengenalanContainingIgnoreCaseOrNamaContainingIgnoreCaseOrEmelContainingIgnoreCase(
             String a, String b, String c, Pageable p);
 

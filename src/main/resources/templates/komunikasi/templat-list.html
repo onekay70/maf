@@ -3,19 +3,28 @@
 <head><title>Templat Emel</title></head>
 <body>
 <section>
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="mb-0">Templat Emel</h3>
-    <div class="d-flex gap-2">
-      <a th:href="@{/admin/komunikasi/hantar}" class="btn btn-outline-primary"><i class="bi bi-send"></i> Hantar emel</a>
-      <a th:href="@{${base} + '/new'}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah</a>
-    </div>
-  </div>
+  <div th:replace="~{fragments/page :: header('Templat Emel', 'Templat Emel')}"></div>
   <div class="card">
-    <div class="card-header"><div th:replace="~{fragments/common :: search(${base}, ${q})}"></div></div>
+    <div class="card-header d-flex flex-wrap align-items-center gap-2">
+      <h3 class="card-title mb-0 me-auto">Senarai Templat</h3>
+      <form method="get" th:action="@{${base}}" class="d-flex gap-2" role="search">
+        <div class="input-group input-group-sm" style="min-width: 13rem">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input type="search" name="q" th:value="${q}" class="form-control" placeholder="Cari...">
+        </div>
+        <button class="btn btn-sm btn-outline-primary" type="submit">Cari</button>
+      </form>
+      <a th:href="@{/admin/komunikasi/hantar}" class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-send me-1"></i>Hantar emel
+      </a>
+      <a th:href="@{${base} + '/new'}" class="btn btn-sm btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Tambah
+      </a>
+    </div>
     <div class="card-body p-0 table-responsive">
-      <table class="table table-striped table-hover table-sm mb-0 align-middle">
+      <table class="table table-striped table-hover mb-0 align-middle">
         <thead><tr><th>Kod</th><th>Nama</th><th>Subjek</th><th>Format</th><th>Status</th>
-          <th:block th:replace="~{fragments/common :: auditHead}"></th:block><th></th></tr></thead>
+          <th:block th:replace="~{fragments/common :: auditHead}"></th:block><th class="text-end">Tindakan</th></tr></thead>
         <tbody>
           <tr th:each="e : ${page.content}">
             <td><code th:text="${e.kod}"></code></td>

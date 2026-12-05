@@ -22,8 +22,8 @@ public class ProdGuard {
         List<String> masalah = new ArrayList<>();
 
         String site = env.getProperty("app.captcha.site-key", "");
-        String secret = env.getProperty("app.captcha.secret-key", "");
-        if (ujian(site) || ujian(secret)) masalah.add("Kunci captcha Turnstile ialah kunci UJIAN. Guna kunci sebenar (app.captcha.site-key / secret-key).");
+        String secret = env.getProperty("app.captcha.secret", "");
+        if (ujian(site) || ujian(secret)) masalah.add("Kunci captcha Turnstile ialah kunci UJIAN. Guna kunci sebenar (app.captcha.site-key / app.captcha.secret).");
 
         if (env.getProperty("app.mail.dev-log", Boolean.class, false)) masalah.add("app.mail.dev-log=true (OTP dan pautan dicetak dalam log). Matikan.");
 

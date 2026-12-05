@@ -13,10 +13,13 @@ server:
     include-stacktrace: never
     include-message: never
     include-binding-errors: never
-  # Jika di belakang reverse proxy (Nginx/Cloudflare), hidupkan supaya IP sebenar digunakan (had kadar, audit):
-  # forward-headers-strategy: framework
+  # Di belakang reverse proxy (Nginx/Cloudflare), jalankan dengan:
+  #   FORWARD_HEADERS_STRATEGY=framework
+  # supaya IP sebenar digunakan oleh had kadar dan audit.
 
 spring:
+  thymeleaf:
+    cache: true
   jpa:
     show-sql: false
 

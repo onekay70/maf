@@ -27,7 +27,9 @@ public class MenuService {
             moduls.put(m.getId(), m);
             order.merge(m.getId(), s, Math::min);
             Modul p = m.getParent();
-            while (p != null) {
+            // Had kedalaman: lindungi daripada kitaran hierarki dalam data lama
+            int kedalaman = 0;
+            while (p != null && kedalaman++ < 20) {
                 moduls.putIfAbsent(p.getId(), p);
                 order.putIfAbsent(p.getId(), p.getSusunan() != null ? p.getSusunan() : 0);
                 p = p.getParent();

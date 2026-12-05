@@ -3,22 +3,24 @@
 <head><title th:text="'Senarai Pengguna'">Senarai</title></head>
 <body>
 <section>
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="mb-0" th:text="'Senarai Pengguna'">Senarai</h3>
-    <a th:href="@{${base} + '/new'}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah</a>
-  </div>
+  <div th:replace="~{fragments/page :: header('Pengguna', 'Pengguna')}"></div>
   <div class="card">
-    <div class="card-header">
-      <div th:replace="~{fragments/common :: search(${base}, ${q})}"></div>
-    </div>
+    <div th:replace="~{fragments/common :: listHeader('Direktori Pengguna', ${base}, ${q}, true)}"></div>
     <div class="card-body p-0 table-responsive">
-      <table class="table table-striped table-hover table-sm mb-0 align-middle">
+      <table class="table table-striped table-hover mb-0 align-middle">
         <thead>
-          <tr><th>No. Pengenalan / ID</th><th>Emel</th><th>Nama</th><th>No. Telefon</th><th>Status</th><th:block th:replace="~{fragments/common :: auditHead}"></th:block><th></th></tr>
+          <tr><th>Pengguna</th><th>Emel</th><th>Nama</th><th>No. Telefon</th><th>Status</th><th:block th:replace="~{fragments/common :: auditHead}"></th:block><th class="text-end">Tindakan</th></tr>
         </thead>
         <tbody>
           <tr th:each="e : ${page.content}">
-          <td th:text="${e.noPengenalan}"></td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary fw-semibold"
+                    style="width: 32px; height: 32px; font-size: .8rem"
+                    th:text="${#strings.isEmpty(e.nama) ? '?' : #strings.toUpperCase(#strings.substring(e.nama, 0, 1))}">A</span>
+              <span th:text="${e.noPengenalan}"></span>
+            </div>
+          </td>
           <td th:text="${e.emel}"></td>
           <td th:text="${e.nama}"></td>
           <td th:text="${e.noTelefon}"></td>

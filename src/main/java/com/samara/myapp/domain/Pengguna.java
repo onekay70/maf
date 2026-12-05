@@ -12,7 +12,7 @@ public class Pengguna extends Auditable {
     @Column(name = "no_pengenalan", nullable = false, unique = true, length = 30)
     private String noPengenalan;
 
-    @Column(length = 100)
+    @Column(length = 150)
     private String emel;
 
     @Column(nullable = false, length = 150)

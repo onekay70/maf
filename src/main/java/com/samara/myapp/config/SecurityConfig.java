@@ -26,6 +26,8 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
@@ -82,6 +84,13 @@ public class SecurityConfig {
             if ("ADMIN".equals(aktif.get())) return new AuthorizationDecision(true);
 
             String path = req.getServletPath();
+            // Profil Saya, carian global dan dokumentasi terbuka kepada semua peranan aktif,
+            // walaupun tiada baris menu dalam capaian_modul.
+            if (path.equals("/admin/profil") || path.startsWith("/admin/profil/")
+                    || path.equals("/admin/carian") || path.startsWith("/admin/carian/")
+                    || path.equals("/admin/dokumentasi") || path.startsWith("/admin/dokumentasi/")) {
+                return new AuthorizationDecision(true);
+            }
             boolean dibenarkan = capaianRepo.urlByPerananKod(aktif.get()).stream()
                     .filter(u -> u != null && u.length() > 1)
                     .anyMatch(u -> path.equals(u) || path.startsWith(u.endsWith("/") ? u : u + "/"));
@@ -108,6 +117,7 @@ public class SecurityConfig {
     @Order(2)
     SecurityFilterChain webChain(HttpSecurity http, MfaSuccessHandler mfaSuccessHandler,
                                  CaptchaService captcha, AuditTrailService audit,
+                                 SessionRegistry sessionRegistry,
                                  @Qualifier("modulAccess") AuthorizationManager<RequestAuthorizationContext> modulAccess,
                                  @Qualifier("adminAktif") AuthorizationManager<RequestAuthorizationContext> adminAktif) throws Exception {
         AuthenticationFailureHandler failure = (req, res, ex) -> {
@@ -121,7 +131,7 @@ public class SecurityConfig {
             .cors(Customizer.withDefaults())
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/", "/tentang", "/katalog", "/katalog/**", "/post", "/post/**", "/uploads/**",
-                        "/login", "/login/otp", "/login/otp/**", "/daftar", "/aktifkan",
+                        "/login", "/login/otp", "/login/otp/**", "/daftar", "/aktifkan", "/sahkan-emel",
                         "/lupa-kata-laluan", "/reset-kata-laluan", "/error").permitAll()
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").access(adminAktif)
                 .requestMatchers("/admin/**").access(modulAccess)
@@ -141,6 +151,7 @@ public class SecurityConfig {
             .sessionManagement(s -> s
                 .sessionFixation(f -> f.migrateSession())
                 .maximumSessions(3)
+                    .sessionRegistry(sessionRegistry)
                     .expiredUrl("/login?expired"))
             .addFilterBefore(new CaptchaLoginFilter(captcha), UsernamePasswordAuthenticationFilter.class);
         return http.build();
@@ -163,6 +174,12 @@ public class SecurityConfig {
     @Bean
     HttpSessionEventPublisher httpSessionEventPublisher() {
         return new HttpSessionEventPublisher();
+    }
+
+    /** Registry sesi: had 3 sesi serentak + membolehkan sesi lain ditamatkan. */
+    @Bean
+    SessionRegistry sessionRegistry() {
+        return new SessionRegistryImpl();
     }
 
     @Bean

@@ -33,6 +33,7 @@ public class KodController {
         m.addAttribute("jenis", j);
         m.addAttribute("base", "/admin/kod/" + j.getSlug());
         m.addAttribute("ancestors", j.getRantai());
+        m.addAttribute("jenisSemua", KodJenis.values());
     }
 
     /** Sediakan dropdown berantai. idInduk = induk terus (peringkat paling bawah) atau null. */
