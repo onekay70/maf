@@ -1,0 +1,9 @@
+package com.samara.myapp.domain.kod;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "kod_bank")
+public class Bank extends KodBase {
+}

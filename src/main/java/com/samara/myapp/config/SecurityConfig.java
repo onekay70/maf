@@ -1,0 +1,177 @@
+package com.samara.myapp.config;
+
+import com.samara.myapp.audit.AuditTrailService;
+import com.samara.myapp.repo.CapaianModulRepository;
+import com.samara.myapp.security.CaptchaLoginFilter;
+import com.samara.myapp.security.MfaSuccessHandler;
+import com.samara.myapp.service.ActiveRoleService;
+import com.samara.myapp.service.CaptchaService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.authorization.AuthorizationManager;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
+import org.springframework.security.web.authentication.AuthenticationFailureHandler;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.session.HttpSessionEventPublisher;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    /** Rantai 1: REST API. Stateless, JWT bearer, CORS, tanpa CSRF. Peranan ADMIN sahaja. */
+    @Bean
+    @Order(1)
+    SecurityFilterChain apiChain(HttpSecurity http, JwtAuthenticationConverter jwtConverter) throws Exception {
+        http
+            .securityMatcher("/api/**")
+            .cors(Customizer.withDefaults())
+            .csrf(AbstractHttpConfigurer::disable)
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(a -> a
+                .requestMatchers(HttpMethod.OPTIONS, "/api/**").permitAll()
+                .requestMatchers("/api/auth/**").permitAll()
+                .anyRequest().hasRole("ADMIN"))
+            .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtConverter)));
+        return http.build();
+    }
+
+    /**
+     * Kawalan akses /admin/** mengikut CAPAIAN MODUL bagi peranan AKTIF (dibaca daripada database).
+     * Peranan aktif ADMIN sentiasa dibenarkan (jaring keselamatan supaya admin tidak terkunci keluar).
+     */
+    @Bean
+    @Qualifier("modulAccess")
+    AuthorizationManager<RequestAuthorizationContext> modulAccess(ActiveRoleService activeRole,
+                                                                  CapaianModulRepository capaianRepo) {
+        return (authSupplier, ctx) -> {
+            Authentication a = authSupplier.get();
+            if (a == null || !a.isAuthenticated() || a instanceof AnonymousAuthenticationToken) {
+                return new AuthorizationDecision(false);
+            }
+            HttpServletRequest req = ctx.getRequest();
+            Optional<String> aktif = activeRole.aktif(req.getSession(false), a);
+            if (aktif.isEmpty()) return new AuthorizationDecision(false);
+            if ("ADMIN".equals(aktif.get())) return new AuthorizationDecision(true);
+
+            String path = req.getServletPath();
+            boolean dibenarkan = capaianRepo.urlByPerananKod(aktif.get()).stream()
+                    .filter(u -> u != null && u.length() > 1)
+                    .anyMatch(u -> path.equals(u) || path.startsWith(u.endsWith("/") ? u : u + "/"));
+            return new AuthorizationDecision(dibenarkan);
+        };
+    }
+
+    /** Hanya peranan AKTIF ADMIN (dibaca daripada database). Digunakan untuk Swagger. */
+    @Bean
+    @Qualifier("adminAktif")
+    AuthorizationManager<RequestAuthorizationContext> adminAktif(ActiveRoleService activeRole) {
+        return (authSupplier, ctx) -> {
+            Authentication a = authSupplier.get();
+            if (a == null || !a.isAuthenticated() || a instanceof AnonymousAuthenticationToken) {
+                return new AuthorizationDecision(false);
+            }
+            boolean admin = activeRole.aktif(ctx.getRequest().getSession(false), a).map("ADMIN"::equals).orElse(false);
+            return new AuthorizationDecision(admin);
+        };
+    }
+
+    /** Rantai 2: aplikasi web (sesi + borang + MFA + captcha + had percubaan + peranan aktif). */
+    @Bean
+    @Order(2)
+    SecurityFilterChain webChain(HttpSecurity http, MfaSuccessHandler mfaSuccessHandler,
+                                 CaptchaService captcha, AuditTrailService audit,
+                                 @Qualifier("modulAccess") AuthorizationManager<RequestAuthorizationContext> modulAccess,
+                                 @Qualifier("adminAktif") AuthorizationManager<RequestAuthorizationContext> adminAktif) throws Exception {
+        AuthenticationFailureHandler failure = (req, res, ex) -> {
+            String sasaran = ex instanceof DisabledException ? "/login?nyahaktif"
+                    : ex instanceof LockedException ? "/login?terkunci"
+                    : "/login?error";
+            res.sendRedirect(req.getContextPath() + sasaran);
+        };
+
+        http
+            .cors(Customizer.withDefaults())
+            .authorizeHttpRequests(a -> a
+                .requestMatchers("/", "/tentang", "/katalog", "/katalog/**", "/post", "/post/**", "/uploads/**",
+                        "/login", "/login/otp", "/login/otp/**", "/daftar", "/aktifkan",
+                        "/lupa-kata-laluan", "/reset-kata-laluan", "/error").permitAll()
+                .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").access(adminAktif)
+                .requestMatchers("/admin/**").access(modulAccess)
+                .anyRequest().authenticated())
+            .formLogin(f -> f
+                .loginPage("/login")
+                .successHandler(mfaSuccessHandler)
+                .failureHandler(failure)
+                .permitAll())
+            .logout(l -> l
+                .logoutSuccessUrl("/")
+                .addLogoutHandler((req, res, auth) -> {
+                    if (auth != null) audit.catatSebagai(auth.getName(), "LOGOUT", null, null, null);
+                })
+                .deleteCookies("JSESSIONID")
+                .permitAll())
+            .sessionManagement(s -> s
+                .sessionFixation(f -> f.migrateSession())
+                .maximumSessions(3)
+                    .expiredUrl("/login?expired"))
+            .addFilterBefore(new CaptchaLoginFilter(captcha), UsernamePasswordAuthenticationFilter.class);
+        return http.build();
+    }
+
+    @Bean
+    CorsConfigurationSource corsConfigurationSource(@Value("${app.cors.allowed-origins}") String origins) {
+        List<String> allowed = Arrays.stream(origins.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
+        CorsConfiguration c = new CorsConfiguration();
+        c.setAllowedOrigins(allowed);
+        c.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        c.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
+        c.setAllowCredentials(false);
+        c.setMaxAge(3600L);
+        UrlBasedCorsConfigurationSource src = new UrlBasedCorsConfigurationSource();
+        src.registerCorsConfiguration("/api/**", c);
+        return src;
+    }
+
+    @Bean
+    HttpSessionEventPublisher httpSessionEventPublisher() {
+        return new HttpSessionEventPublisher();
+    }
+
+    @Bean
+    AuthenticationManager authenticationManager(AuthenticationConfiguration cfg) throws Exception {
+        return cfg.getAuthenticationManager();
+    }
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+}

@@ -29,7 +29,7 @@ spring:
       mail.smtp.writetimeout: 5000
 
 server:
-  port: 8080
+  port: 8084
   servlet:
     session:
       timeout: 30m

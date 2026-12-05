@@ -5,6 +5,32 @@ Versi terbaru di atas. Setiap versi (v3 dan seterusnya) dihantar sebagai *patch*
 
 ---
 
+## v12 — Penjana CRUD
+
+### Ditambah
+- **Penjana CRUD** (`Pentadbiran › Penjana CRUD`, `/admin/penjana`): tentukan struktur jadual melalui borang lajur **atau** tampal `CREATE TABLE` (PostgreSQL) dan import ke borang. Jenis: teks pendek/panjang, integer, bigint, perpuluhan, boolean, tarikh, tarikh+masa; pilihan wajib, unik, papar dalam senarai, boleh dicari.
+- Fail yang dijana bagi setiap modul (dalam folder baharu `modul/{nama}/`):
+  - Java: `Entity` (extends `Auditable`), `Repository` (carian + semakan unik), `Form` (pengesahan), `Service`, `Controller`, dan pilihan `ApiController` (Swagger).
+  - Templat Thymeleaf `list.html` dan `form.html` mengikut gaya sedia ada.
+  - Migrasi Flyway `V{n}__modul_{nama}.sql` (jadual + lajur audit, dan pilihan menu + capaian ADMIN; boleh ditempatkan sebagai submodul di bawah kumpulan menu sedia ada).
+- Pratonton kandungan semua fail sebelum menjana; **Muat turun ZIP** atau **tulis terus ke projek**.
+- Templat kod (`src/main/resources/penjana/*.tpl`) boleh disunting untuk mengubah gaya kod yang dijana.
+- Pengesahan: nama entiti/jadual/kod modul tidak bertindih dengan yang sedia ada (entiti JPA, jadual pangkalan data, modul, folder projek), kata terpelihara SQL/Java ditolak, URL modul sedia ada dikhaskan.
+
+### Keselamatan
+- Hanya **peranan aktif ADMIN** (tidak boleh dilepaskan melalui Capaian Modul).
+- Penulisan terus **dimatikan secara lalai**. Hidupkan semasa pembangunan: `APP_GENERATOR_ENABLED=true`, `APP_GENERATOR_PROJECT_DIR=/laluan/projek`. Jangan hidupkan di production.
+- Tidak menulis ganti fail sedia ada (batal keseluruhan jika ada konflik); laluan dihadkan di dalam folder projek; semua pengecam disahkan dengan senarai putih.
+- Setiap penjanaan direkod dalam Jejak Audit (`JANA_MODUL`).
+
+### Migrasi
+- `V13__menu_penjana_crud.sql`.
+
+### Had
+- Hubungan FK / `@ManyToOne` tidak dijana (tambah secara manual). Perubahan jadual selepas dijana perlu migrasi `V{n}` baharu.
+- Parser DDL ringkas: kekangan, indeks dan jenis luar senarai dilangkau/ditolak dengan mesej.
+- Kelas baharu hanya aktif selepas aplikasi dimulakan semula.
+
 ## v11 — Hantar emel dari sistem + templat emel boleh diurus
 
 ### Ditambah

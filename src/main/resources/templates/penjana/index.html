@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Penjana CRUD</title></head>
+<body>
+<section>
+  <h3 class="mb-3">Penjana CRUD</h3>
+
+  <div class="alert alert-info small">
+    <i class="bi bi-info-circle"></i>
+    Tentukan struktur jadual (isi borang <em>atau</em> tampal <code>CREATE TABLE</code>), kemudian jana kod permulaan:
+    Entity, Repository, Service, Form, Controller (+ API Swagger), templat senarai/borang dan migrasi Flyway (+ menu).
+    Kod yang dijana ialah <strong>titik permulaan</strong> untuk anda sunting sendiri.
+  </div>
+  <div class="alert alert-warning small" th:if="${tulisDimatikan}">
+    <i class="bi bi-shield-lock"></i> Penulisan terus ke projek <strong>dimatikan</strong> (selamat untuk production).
+    Anda masih boleh <strong>memuat turun ZIP</strong>. Untuk membolehkan penulisan terus semasa pembangunan, tetapkan
+    <code>APP_GENERATOR_ENABLED=true</code> dan <code>APP_GENERATOR_PROJECT_DIR=/laluan/ke/projek</code> kemudian mulakan semula.
+  </div>
+  <div class="alert alert-warning small" th:if="${!tulisDimatikan and !tulisAktif}">
+    Penulisan terus dihidupkan tetapi <code>app.generator.project-dir</code> tidak sah
+    (<code th:text="${projectDir}">-</code>). Ia mesti folder projek yang mengandungi <code>pom.xml</code>.
+  </div>
+  <div class="alert alert-success small" th:if="${tulisAktif}">
+    <i class="bi bi-folder-check"></i> Fail akan ditulis ke: <code th:text="${projectDir}">-</code>
+  </div>
+
+  <div class="alert alert-danger" th:if="${ralatPenjana != null}">
+    <strong>Sila betulkan:</strong>
+    <ul class="mb-0"><li th:each="r : ${ralatPenjana}" th:text="${r}">Ralat</li></ul>
+  </div>
+  <div class="alert alert-success" th:if="${failDijana != null}">
+    <strong>Fail dijana:</strong>
+    <ul class="mb-0 small"><li th:each="p : ${failDijana}"><code th:text="${p}">fail</code></li></ul>
+  </div>
+
+  <form id="genForm" th:action="@{/admin/penjana/jana}" method="post" novalidate>
+    <div class="card mb-4">
+      <div class="card-header"><h5 class="card-title mb-0">1. Maklumat modul</h5></div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Nama entiti <small class="text-muted">(PascalCase)</small></label>
+            <input id="entiti" name="entiti" type="text" class="form-control" placeholder="cth: Produk" th:value="${form.entiti}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Label / tajuk skrin</label>
+            <input id="label" name="label" type="text" class="form-control" placeholder="cth: Senarai Produk" th:value="${form.label}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Nama jadual</label>
+            <input id="jadual" name="jadual" type="text" class="form-control" placeholder="cth: produk" th:value="${form.jadual}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Kod modul <small class="text-muted">(menu)</small></label>
+            <input id="kodModul" name="kodModul" type="text" class="form-control" placeholder="cth: PRODUK" th:value="${form.kodModul}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Modul induk <small class="text-muted">(submodul di bawah kumpulan menu)</small></label>
+            <select name="indukKod" class="form-select">
+              <option value="">-- Menu peringkat atas --</option>
+              <option th:each="m : ${indukList}" th:value="${m.kod}" th:text="${m.keterangan + ' (' + m.kod + ')'}"
+                      th:selected="${m.kod == form.indukKod}">Induk</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Ikon</label>
+            <input name="ikon" type="text" class="form-control" th:value="${form.ikon}">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Susunan menu</label>
+            <input name="susunan" type="number" class="form-control" th:value="${form.susunan}">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">No. migrasi <small class="text-muted">(auto: V<span th:text="${versiAuto}">13</span>)</small></label>
+            <input name="versi" type="number" min="1" class="form-control" placeholder="auto" th:value="${form.versi}">
+          </div>
+          <div class="col-md-9 d-flex align-items-end gap-4">
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="api" name="api" th:checked="${form.api}">
+              <input type="hidden" name="_api" value="on">
+              <label class="form-check-label" for="api">Jana API (Swagger)</label>
+            </div>
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="menu" name="menu" th:checked="${form.menu}">
+              <input type="hidden" name="_menu" value="on">
+              <label class="form-check-label" for="menu">Cipta menu + capaian ADMIN</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">2. Struktur jadual</h5>
+        <small class="text-secondary">Lajur <code>id</code> dan lajur audit dijana automatik.</small>
+      </div>
+      <div class="card-body">
+        <details class="mb-3">
+          <summary class="mb-2">Tampal <code>CREATE TABLE</code> (PostgreSQL) untuk mengisi borang</summary>
+          <textarea id="ddl" rows="6" class="form-control font-monospace" placeholder="CREATE TABLE produk (&#10;  nama VARCHAR(100) NOT NULL,&#10;  harga NUMERIC(12,2),&#10;  aktif BOOLEAN&#10;);"></textarea>
+          <div class="mt-2 d-flex gap-2 align-items-center">
+            <button type="button" id="btnImport" class="btn btn-outline-primary btn-sm"><i class="bi bi-box-arrow-in-down"></i> Import ke borang</button>
+            <small class="text-secondary" id="importMesej"></small>
+          </div>
+          <div class="form-text">Jenis disokong: varchar, text, int, bigint, numeric, boolean, date, timestamp. Kekangan/FK dilangkau.</div>
+        </details>
+
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr><th style="min-width:150px">Nama lajur</th><th style="min-width:130px">Label</th><th style="min-width:190px">Jenis</th>
+                  <th style="width:100px">Panjang / p,s</th><th class="text-center">Wajib</th><th class="text-center">Unik</th>
+                  <th class="text-center">Senarai</th><th class="text-center">Cari</th><th></th></tr>
+            </thead>
+            <tbody id="lajurBody"></tbody>
+          </table>
+        </div>
+        <button type="button" id="btnTambah" class="btn btn-outline-secondary btn-sm"><i class="bi bi-plus-lg"></i> Tambah lajur</button>
+        <div class="form-text mt-2">
+          Panjang: untuk teks pendek (1-2000, lalai 100); untuk perpuluhan format <code>ketepatan,skala</code> (cth. 12,2).
+          Boolean sentiasa <code>NOT NULL DEFAULT FALSE</code>. Hubungan FK tidak dijana.
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" id="btnPratonton" class="btn btn-outline-secondary btn-lg"><i class="bi bi-eye"></i> Pratonton fail</button>
+      <button type="button" id="btnZip" class="btn btn-outline-primary btn-lg"><i class="bi bi-file-earmark-zip"></i> Muat turun ZIP</button>
+      <button type="submit" id="btnJana" class="btn btn-primary btn-lg" th:disabled="${!tulisAktif}"><i class="bi bi-magic"></i> Jana &amp; tulis ke projek</button>
+    </div>
+  </form>
+
+  <!-- data awal lajur (dibaca oleh JS) -->
+  <div id="initRows" class="d-none">
+    <span th:each="c : ${form.lajur}" th:attr="data-nama=${c.nama}, data-label=${c.label}, data-jenis=${c.jenis}, data-panjang=${c.panjang},
+          data-wajib=${c.wajib}, data-unik=${c.unik}, data-papar=${c.papar}, data-cari=${c.cari}"></span>
+  </div>
+
+  <!-- templat baris -->
+  <template id="rowTpl">
+    <tr>
+      <td><input class="form-control form-control-sm" name="lajur[#I#].nama" placeholder="nama_lajur"></td>
+      <td><input class="form-control form-control-sm" name="lajur[#I#].label" placeholder="Label"></td>
+      <td>
+        <select class="form-select form-select-sm" name="lajur[#I#].jenis">
+          <option th:each="j : ${jenisMap}" th:value="${j.key}" th:text="${j.value}">Jenis</option>
+        </select>
+      </td>
+      <td><input class="form-control form-control-sm" name="lajur[#I#].panjang" placeholder="100"></td>
+      <td class="text-center"><input type="checkbox" class="form-check-input" name="lajur[#I#].wajib"><input type="hidden" name="_lajur[#I#].wajib" value="on"></td>
+      <td class="text-center"><input type="checkbox" class="form-check-input" name="lajur[#I#].unik"><input type="hidden" name="_lajur[#I#].unik" value="on"></td>
+      <td class="text-center"><input type="checkbox" class="form-check-input" name="lajur[#I#].papar" checked><input type="hidden" name="_lajur[#I#].papar" value="on"></td>
+      <td class="text-center"><input type="checkbox" class="form-check-input" name="lajur[#I#].cari"><input type="hidden" name="_lajur[#I#].cari" value="on"></td>
+      <td><button type="button" class="btn btn-sm btn-outline-danger btn-hapus" aria-label="Buang">&times;</button></td>
+    </tr>
+  </template>
+
+  <!-- modal pratonton -->
+  <div class="modal fade" id="pratontonModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title">Pratonton fail yang akan dijana</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+        <div class="modal-body" id="pratontonBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <span id="urlPratonton" class="d-none" th:attr="data-url=@{/admin/penjana/pratonton}"></span>
+  <span id="urlImport" class="d-none" th:attr="data-url=@{/admin/penjana/import}"></span>
+  <span id="urlZip" class="d-none" th:attr="data-url=@{/admin/penjana/zip}"></span>
+  <span id="urlJana" class="d-none" th:attr="data-url=@{/admin/penjana/jana}"></span>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var form = document.getElementById('genForm');
+      var body = document.getElementById('lajurBody');
+      var tpl = document.getElementById('rowTpl');
+      var idx = 0;
+
+      function tajuk(s) { return s.split('_').filter(Boolean).map(function (p) { return p.charAt(0).toUpperCase() + p.slice(1); }).join(' '); }
+      function pascal(s) { return tajuk(s).replace(/ /g, ''); }
+      function snake(s) { return s.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase(); }
+
+      function set(tr, suffix, v) { var el = tr.querySelector('[name$=".' + suffix + '"]:not([type=hidden])'); if (el) el.value = v == null ? '' : v; }
+      function chk(tr, suffix, v) { var el = tr.querySelector('input[type=checkbox][name$=".' + suffix + '"]'); if (el) el.checked = (v === true || v === 'true'); }
+
+      function tambah(d) {
+        d = d || { jenis: 'STRING', papar: true, panjang: '100' };
+        body.insertAdjacentHTML('beforeend', tpl.innerHTML.split('#I#').join(idx++));
+        var tr = body.lastElementChild;
+        set(tr, 'nama', d.nama); set(tr, 'label', d.label); set(tr, 'jenis', d.jenis || 'STRING'); set(tr, 'panjang', d.panjang);
+        chk(tr, 'wajib', d.wajib); chk(tr, 'unik', d.unik); chk(tr, 'papar', d.papar); chk(tr, 'cari', d.cari);
+      }
+
+      function reindex() {
+        Array.prototype.forEach.call(body.rows, function (tr, i) {
+          tr.querySelectorAll('[name]').forEach(function (el) { el.name = el.name.replace(/lajur\[\d+\]/, 'lajur[' + i + ']'); });
+        });
+      }
+
+      document.querySelectorAll('#initRows span').forEach(function (s) {
+        tambah({ nama: s.dataset.nama, label: s.dataset.label, jenis: s.dataset.jenis, panjang: s.dataset.panjang,
+                 wajib: s.dataset.wajib, unik: s.dataset.unik, papar: s.dataset.papar, cari: s.dataset.cari });
+      });
+      if (!body.rows.length) tambah();
+
+      document.getElementById('btnTambah').addEventListener('click', function () { tambah(); });
+      body.addEventListener('click', function (e) {
+        var b = e.target.closest('.btn-hapus');
+        if (b) { b.closest('tr').remove(); }
+      });
+
+      // cadangan nama
+      document.getElementById('entiti').addEventListener('blur', function () {
+        var e = this.value.trim(); if (!e) return;
+        var j = document.getElementById('jadual'), k = document.getElementById('kodModul'), l = document.getElementById('label');
+        if (!j.value) j.value = snake(e);
+        if (!k.value) k.value = snake(e).toUpperCase();
+        if (!l.value) l.value = tajuk(snake(e));
+      });
+
+      // import DDL
+      var csrf = form.querySelector('input[name=_csrf]');
+      document.getElementById('btnImport').addEventListener('click', function () {
+        var p = new URLSearchParams();
+        p.append('ddl', document.getElementById('ddl').value);
+        if (csrf) p.append('_csrf', csrf.value);
+        fetch(document.getElementById('urlImport').dataset.url, { method: 'POST', body: p, credentials: 'same-origin' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            var m = document.getElementById('importMesej');
+            if (d.ralat && d.ralat.length) { m.className = 'text-danger'; m.textContent = d.ralat.join(' | '); return; }
+            body.innerHTML = ''; idx = 0;
+            d.lajur.forEach(function (l) { tambah(l); });
+            if (d.jadual) {
+              var j = document.getElementById('jadual'); if (!j.value) j.value = d.jadual;
+              var e = document.getElementById('entiti'); if (!e.value) { e.value = d.entiti; e.dispatchEvent(new Event('blur')); }
+            }
+            m.className = 'text-success';
+            m.textContent = d.lajur.length + ' lajur diimport.' + (d.amaran.length ? ' ' + d.amaran.join(' ') : '');
+          })
+          .catch(function () { alert('Gagal mengimport DDL.'); });
+      });
+
+      function data() { reindex(); return new URLSearchParams(new FormData(form)); }
+
+      function semak(selepas) {
+        fetch(document.getElementById('urlPratonton').dataset.url, { method: 'POST', body: data(), credentials: 'same-origin' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d.ralat && d.ralat.length) { alert('Sila betulkan:\n\n- ' + d.ralat.join('\n- ')); return; }
+            selepas(d.fail);
+          })
+          .catch(function () { alert('Gagal menyemak borang.'); });
+      }
+
+      document.getElementById('btnPratonton').addEventListener('click', function () {
+        semak(function (fail) {
+          var box = document.getElementById('pratontonBody');
+          box.innerHTML = '';
+          fail.forEach(function (f) {
+            var det = document.createElement('details'); det.className = 'mb-2';
+            var sum = document.createElement('summary'); sum.className = 'fw-semibold'; sum.textContent = f.path;
+            var pre = document.createElement('pre'); pre.className = 'small border rounded p-2 mt-2'; pre.style.maxHeight = '320px'; pre.style.overflow = 'auto';
+            pre.textContent = f.content;
+            det.appendChild(sum); det.appendChild(pre); box.appendChild(det);
+          });
+          new bootstrap.Modal(document.getElementById('pratontonModal')).show();
+        });
+      });
+
+      document.getElementById('btnZip').addEventListener('click', function () {
+        semak(function () {
+          form.action = document.getElementById('urlZip').dataset.url;
+          form.submit();
+          form.action = document.getElementById('urlJana').dataset.url;
+        });
+      });
+
+      form.addEventListener('submit', function (e) {
+        reindex();
+        if (form.action.indexOf('/zip') === -1 && !confirm('Tulis fail ke dalam projek sekarang? Aplikasi perlu dimulakan semula selepas itu.')) {
+          e.preventDefault();
+        }
+      });
+    });
+  </script>
+</section>
+</body>
+</html>
