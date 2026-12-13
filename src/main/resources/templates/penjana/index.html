@@ -286,7 +286,7 @@
             d.lajur.forEach(function (l) { tambah(l); });
             document.getElementById('jadual').value = d.jadual;
             var e = document.getElementById('entiti');
-            if (!e.value) { e.value = d.entiti; e.dispatchEvent(new Event('blur')); }
+            if (!e.value && d.entiti) { e.value = d.entiti; e.dispatchEvent(new Event('blur')); }
             document.getElementById('jadualSedia').checked = true;
             m.className = 'text-success';
             m.textContent = d.lajur.length + ' lajur diimport.' + (d.amaran.length ? ' ' + d.amaran.join(' ') : '');

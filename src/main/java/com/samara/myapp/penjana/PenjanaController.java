@@ -27,6 +27,7 @@ public class PenjanaController {
     private final AuditTrailService audit;
 
     public record ImportRes(String jadual, String entiti, List<LajurForm> lajur, List<String> amaran, List<String> ralat) {}
+    public record ImportJadualRes(String jadual, String entiti, List<LajurForm> lajur, List<String> amaran, List<String> ralat) {}
     public record PratontonRes(List<String> ralat, List<PenjanaService.GenFail> fail) {}
 
     public PenjanaController(PenjanaService svc, ActiveRoleService activeRole, AuditTrailService audit) {
@@ -77,9 +78,12 @@ public class PenjanaController {
 
     @PostMapping("/import-jadual")
     @ResponseBody
-    public PenjanaService.JadualInfo importJadual(@RequestParam String jadual, Authentication auth, HttpSession session) {
+    public ImportJadualRes importJadual(@RequestParam String jadual, Authentication auth, HttpSession session) {
         wajibAdmin(auth, session);
-        return svc.importJadual(jadual);
+        PenjanaService.JadualInfo h = svc.importJadual(jadual);
+        return new ImportJadualRes(h.jadual(),
+                h.jadual() == null || h.jadual().isBlank() ? null : PenjanaService.pascal(h.jadual()),
+                h.lajur(), h.amaran(), h.ralat());
     }
 
     @PostMapping("/pratonton")
