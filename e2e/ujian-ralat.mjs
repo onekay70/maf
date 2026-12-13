@@ -46,16 +46,29 @@ async function main() {
   const page = await browser.newPage();
   page.setDefaultTimeout(15000);
   try {
-    await page.goto(`${BASE}/login`);
-    await page.fill('input[name="username"]', 'admin');
-    await page.fill('input[name="password"]', LALUAN_LAMA);
-    await page.locator('form[action$="/login"] button[type="submit"]').click();
-    await page.waitForURL(/\/wajib-tukar-kata-laluan|\/dashboard/);
+    // Cuba kata laluan baharu dahulu (DB digunakan), kemudian lama (DB segar).
+    // Setiap cubaan muat semula /login supaya token CSRF baharu.
+    async function cuba(pw) {
+      await page.goto(`${BASE}/login`);
+      await page.fill('input[name="username"]', 'admin');
+      await page.fill('input[name="password"]', pw);
+      await page.locator('form:has(input[name="password"]) button[type="submit"]').first().click();
+      try {
+        await page.waitForURL(/\/wajib-tukar-kata-laluan|\/dashboard|\/login\?error/, { timeout: 15000 });
+      } catch { return null; }
+      return page.url().includes('/login?error') ? null : pw;
+    }
+    let pwDiguna = null;
+    for (const pw of [LALUAN_BAHARU, LALUAN_LAMA]) {
+      pwDiguna = await cuba(pw);
+      if (pwDiguna) break;
+    }
+    assert.ok(pwDiguna, 'log masuk web gagal untuk kedua-dua kata laluan');
     if (page.url().includes('wajib-tukar')) {
-      await page.fill('input[name="kataLaluanSemasa"]', LALUAN_LAMA);
+      await page.fill('input[name="kataLaluanSemasa"]', pwDiguna);
       await page.fill('input[name="kataLaluanBaharu"]', LALUAN_BAHARU);
       await page.fill('input[name="sahihKataLaluanBaharu"]', LALUAN_BAHARU);
-      await page.locator('form[action$="/wajib-tukar-kata-laluan"] button[type="submit"]').click();
+      await page.locator('.btn-primary[type="submit"]').click();
       await page.waitForURL(/\/dashboard/);
     }
     ok('log masuk sebagai pengguna sah');

@@ -30,10 +30,6 @@ spring:
 
 server:
   port: 8084
-  tomcat:
-    # Penimbal respons besar: Thymeleaf menulis kepala (CSS kaca ~11KB) sebelum sesi/CSRF dibuat.
-    # Tanpa ini respons dikomit awal dan sesi ditolak (Cannot create a session after response committed).
-    buffer-size: 64KB
   # Di belakang Nginx/Cloudflare: tetapkan FORWARD_HEADERS_STRATEGY=framework
   # supaya IP sebenar digunakan untuk had kadar & audit. Jangan hidupkan jika aplikasi
   # boleh diakses terus (penyerang boleh memalsukan X-Forwarded-For).
