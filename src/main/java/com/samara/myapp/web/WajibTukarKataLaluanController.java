@@ -73,6 +73,7 @@ public class WajibTukarKataLaluanController {
         p.setKataLaluan(encoder.encode(baharu));
         p.setMestiTukarKataLaluan(false);
         penggunaRepo.save(p);
+        WajibTukarKataLaluanFilter.lupakan(session);
         int ditamatkan = sesi.tamatkanSemua(auth.getName(), session);
         audit.catatSebagai(auth.getName(), "TUKAR_KATA_LALUAN", ENTITI, String.valueOf(p.getId()),
                 "Kata laluan lalai ditukar; sesi lain ditamatkan: " + ditamatkan);

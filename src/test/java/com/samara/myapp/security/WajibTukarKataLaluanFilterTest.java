@@ -10,6 +10,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -20,6 +21,8 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -72,6 +75,37 @@ class WajibTukarKataLaluanFilterTest {
 
         assertNull(res.getRedirectedUrl());
         assertNotNull(chain.getRequest(), "permintaan sepatutnya diteruskan");
+    }
+
+    @Test
+    void semakanDisimpanDalamSesiSupayaTiadaQueryBerulang() throws Exception {
+        when(repo.findByNoPengenalan("admin")).thenReturn(Optional.of(pengguna(true)));
+        logMasuk("admin");
+        var session = new MockHttpSession();
+        var filter = new WajibTukarKataLaluanFilter(repo);
+
+        for (int i = 0; i < 2; i++) {
+            var req = new MockHttpServletRequest("GET", "/admin/pengguna");
+            req.setServletPath("/admin/pengguna");
+            req.setSession(session);
+            var res = new MockHttpServletResponse();
+            filter.doFilter(req, res, new MockFilterChain());
+            assertEquals("/wajib-tukar-kata-laluan", res.getRedirectedUrl());
+        }
+
+        verify(repo, times(1)).findByNoPengenalan("admin");
+    }
+
+    @Test
+    void cacheSesiDibuangSelepasKataLaluanDitukar() {
+        var session = new MockHttpSession();
+        session.setAttribute(WajibTukarKataLaluanFilter.ATTR_SESI, true);
+        session.setAttribute(WajibTukarKataLaluanFilter.ATTR_NAMA, "admin");
+
+        WajibTukarKataLaluanFilter.lupakan(session);
+
+        assertNull(session.getAttribute(WajibTukarKataLaluanFilter.ATTR_SESI));
+        assertNull(session.getAttribute(WajibTukarKataLaluanFilter.ATTR_NAMA));
     }
 
     @Test

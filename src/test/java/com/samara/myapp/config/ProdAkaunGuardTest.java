@@ -42,7 +42,7 @@ class ProdAkaunGuardTest {
         when(jdbc.queryForList(anyString())).thenReturn(List.of(baris("admin", HASH)));
         when(encoder.matches("admin123", HASH)).thenReturn(true);
 
-        assertThrows(IllegalStateException.class, () -> guard(env()).run(null));
+        assertThrows(IllegalStateException.class, () -> guard(env()).semak());
     }
 
     @Test
@@ -50,7 +50,7 @@ class ProdAkaunGuardTest {
         when(jdbc.queryForList(anyString())).thenReturn(List.of(baris("user", HASH)));
         when(encoder.matches("user123", HASH)).thenReturn(true);
 
-        var ex = assertThrows(IllegalStateException.class, () -> guard(env()).run(null));
+        var ex = assertThrows(IllegalStateException.class, () -> guard(env()).semak());
 
         assertTrue(ex.getMessage().contains("user"), "mesej mesti menyebut akaun user");
     }
@@ -61,14 +61,14 @@ class ProdAkaunGuardTest {
         when(encoder.matches("admin123", HASH)).thenReturn(false);
         when(encoder.matches("user123", HASH)).thenReturn(false);
 
-        assertDoesNotThrow(() -> guard(env()).run(null));
+        assertDoesNotThrow(() -> guard(env()).semak());
     }
 
     @Test
     void akaunDemoTiadaLulus() {
         when(jdbc.queryForList(anyString())).thenReturn(List.of());
 
-        assertDoesNotThrow(() -> guard(env()).run(null));
+        assertDoesNotThrow(() -> guard(env()).semak());
     }
 
     @Test
@@ -78,6 +78,6 @@ class ProdAkaunGuardTest {
         when(jdbc.queryForList(anyString())).thenReturn(List.of(baris("admin", HASH)));
         when(encoder.matches("admin123", HASH)).thenReturn(true);
 
-        assertDoesNotThrow(() -> guard(env).run(null));
+        assertDoesNotThrow(() -> guard(env).semak());
     }
 }

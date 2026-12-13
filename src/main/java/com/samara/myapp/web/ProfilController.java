@@ -3,6 +3,7 @@ package com.samara.myapp.web;
 import com.samara.myapp.audit.AuditTrailService;
 import com.samara.myapp.domain.Pengguna;
 import com.samara.myapp.repo.PenggunaRepository;
+import com.samara.myapp.security.WajibTukarKataLaluanFilter;
 import com.samara.myapp.service.AkaunService;
 import com.samara.myapp.service.EmelService;
 import com.samara.myapp.service.SesiPenggunaService;
@@ -153,6 +154,7 @@ public class ProfilController {
         p.setKataLaluan(encoder.encode(baharu));
         p.setMestiTukarKataLaluan(false);
         penggunaRepo.save(p);
+        WajibTukarKataLaluanFilter.lupakan(session);
         int ditamatkan = sesi.tamatkanSemua(auth.getName(), session);
         audit.catatSebagai(auth.getName(), "TUKAR_KATA_LALUAN", ENTITI, String.valueOf(p.getId()),
                 "Sesi lain ditamatkan: " + ditamatkan);

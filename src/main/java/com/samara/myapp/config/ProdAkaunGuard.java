@@ -2,8 +2,8 @@ package com.samara.myapp.config;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.env.Environment;
 import org.springframework.dao.DataAccessException;
@@ -21,12 +21,14 @@ import java.util.Map;
  * Semakan akaun demo dalam profil "prod": aplikasi enggan bermula jika akaun
  * "admin" masih menggunakan {@code admin123} atau "user" masih menggunakan {@code user123}.
  *
- * <p>Semakan berjalan selepas Flyway menyiapkan migrasi. Mod
- * {@code app.prodguard.mode=warn} hanya mencatat amaran, sama seperti {@link ProdGuard}.
+ * <p>Semakan berjalan semasa konteks Spring dibina, selepas Flyway dan SEBELUM pelayan web
+ * membuka port. Jadi tiada tempoh aplikasi boleh diakses dengan kata laluan lalai.
+ * Mod {@code app.prodguard.mode=warn} hanya mencatat amaran, sama seperti {@link ProdGuard}.
  */
 @Component
 @Profile("prod")
-public class ProdAkaunGuard implements ApplicationRunner {
+@DependsOn("flywayInitializer")
+public class ProdAkaunGuard implements InitializingBean {
     private static final Logger log = LoggerFactory.getLogger(ProdAkaunGuard.class);
 
     static final String SQL_DEMO =
@@ -52,7 +54,11 @@ public class ProdAkaunGuard implements ApplicationRunner {
     }
 
     @Override
-    public void run(ApplicationArguments args) {
+    public void afterPropertiesSet() {
+        semak();
+    }
+
+    void semak() {
         List<Map<String, Object>> baris;
         try {
             baris = jdbc.queryForList(SQL_DEMO);
