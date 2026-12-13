@@ -95,6 +95,22 @@ class PangkalanDataIntegrasiTest {
     }
 
     @Test
+    void penjanaMengenalKunciAsingDaripadaJadualSediaAda() {
+        PenjanaService.JadualInfo hasil = penjana.importJadual("capaian_modul");
+        assertTrue(hasil.ralat().isEmpty(), String.join("; ", hasil.ralat()));
+
+        LajurForm idModul = hasil.lajur().stream()
+                .filter(l -> "id_modul".equals(l.getNama())).findFirst().orElseThrow();
+        assertEquals("modul", idModul.getRujukanJadual(), "jadual rujukan tidak dikesan");
+        assertEquals("id", idModul.getRujukanLajur(), "lajur rujukan tidak dikesan");
+        assertEquals("LONG", idModul.getJenis());
+
+        LajurForm idPeranan = hasil.lajur().stream()
+                .filter(l -> "id_peranan".equals(l.getNama())).findFirst().orElseThrow();
+        assertEquals("peranan", idPeranan.getRujukanJadual());
+    }
+
+    @Test
     void penjanaMenolakLajurAtauJenisYangTidakSepadanDenganJadual() {
         GenForm f = new GenForm();
         f.setEntiti("PenggunaUji");

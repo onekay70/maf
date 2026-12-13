@@ -184,6 +184,7 @@ public class PenjanaService {
             if (!nama.add(c.getNama().trim())) r.add("Lajur #" + no + ": nama '" + c.getNama().trim() + "' berulang.");
             if (!camel.add(camel(c.getNama().trim()))) r.add("Lajur #" + no + ": nama Java berulang.");
         }
+        semakRujukan(ls, r);
         if (f.isJadualSedia() && !jenisDb.isEmpty()) {
             for (LajurForm c : ls) {
                 String lajurNama = nz(c.getNama());
@@ -198,6 +199,31 @@ public class PenjanaService {
             }
         }
         return r;
+    }
+
+    /** Kunci asing mesti BIGINT dan merujuk jadual/lajur yang wujud (supaya borang boleh isi pilihan). */
+    private void semakRujukan(List<LajurForm> ls, List<String> r) {
+        for (LajurForm c : ls) {
+            String rj = nz(c.getRujukanJadual());
+            if (rj.isEmpty()) continue;
+            String pre = "Lajur '" + nz(c.getNama()) + "': ";
+            String rl = nz(c.getRujukanLajur()).isEmpty() ? "id" : nz(c.getRujukanLajur());
+            if (!RE_SNAKE.matcher(rj).matches()) { r.add(pre + "nama jadual rujukan tidak sah."); continue; }
+            if (!RE_SNAKE.matcher(rl).matches()) { r.add(pre + "nama lajur rujukan tidak sah."); continue; }
+            if (!"LONG".equals(nz(c.getJenis()))) {
+                r.add(pre + "kunci asing mesti jenis LONG (BIGINT) supaya sepadan dengan id jadual rujukan.");
+                continue;
+            }
+            if (!jadualWujud(rj)) { r.add(pre + "jadual rujukan '" + rj + "' tidak dijumpai."); continue; }
+            if (!lajurWujud(rj, rl)) r.add(pre + "lajur rujukan '" + rj + "." + rl + "' tidak dijumpai.");
+        }
+    }
+
+    private boolean lajurWujud(String jadual, String lajur) {
+        Integer n = jdbc.queryForObject("SELECT count(*) FROM information_schema.columns "
+                + "WHERE table_schema = current_schema() AND table_name = ? AND column_name = ?",
+                Integer.class, jadual, lajur);
+        return n != null && n > 0;
     }
 
     private Kol parseKol(LajurForm c, List<String> r, int no) {
@@ -343,6 +369,23 @@ public class PenjanaService {
                         + "WHERE tc.table_schema = current_schema() AND tc.table_name = ? "
                         + "AND tc.constraint_type = 'UNIQUE'",
                 String.class, jadual));
+        Map<String, String[]> rujukanDb = new LinkedHashMap<>();
+        try {
+            for (Map<String, Object> r : jdbc.queryForList(
+                    "SELECT kcu.column_name, ccu.table_name AS rujukan_jadual, ccu.column_name AS rujukan_lajur "
+                            + "FROM information_schema.table_constraints tc "
+                            + "JOIN information_schema.key_column_usage kcu "
+                            + "ON tc.constraint_name = kcu.constraint_name AND tc.table_schema = kcu.table_schema "
+                            + "JOIN information_schema.constraint_column_usage ccu "
+                            + "ON tc.constraint_name = ccu.constraint_name AND tc.table_schema = ccu.table_schema "
+                            + "WHERE tc.constraint_type = 'FOREIGN KEY' AND tc.table_schema = current_schema() "
+                            + "AND tc.table_name = ?", jadual)) {
+                rujukanDb.put(String.valueOf(r.get("column_name")), new String[]{
+                        String.valueOf(r.get("rujukan_jadual")), String.valueOf(r.get("rujukan_lajur"))});
+            }
+        } catch (Exception ignored) {
+            // Metadata FK tidak tersedia: lajur masih boleh diimport sebagai nombor biasa.
+        }
         List<String> dilangkau = new ArrayList<>();
         for (Map<String, Object> r : rows) {
             String nama = String.valueOf(r.get("column_name"));
@@ -391,6 +434,11 @@ public class PenjanaService {
             if (unik.contains(nama) && !"BOOLEAN".equals(l.getJenis()) && !"TEXT".equals(l.getJenis())) {
                 l.setUnik(true);
             }
+            String[] ruj = rujukanDb.get(nama);
+            if (ruj != null && "LONG".equals(l.getJenis())) {
+                l.setRujukanJadual(ruj[0]);
+                l.setRujukanLajur(ruj[1]);
+            }
             lajur.add(l);
         }
         int bil = 0;
@@ -424,6 +472,13 @@ public class PenjanaService {
             ks = baru;
         }
 
+        Map<String, LajurForm> rujukan = new LinkedHashMap<>();
+        for (LajurForm c : f.getLajur()) {
+            if (!nz(c.getRujukanJadual()).isEmpty() && "LONG".equals(nz(c.getJenis()))) {
+                rujukan.put(camel(nz(c.getNama())), c);
+            }
+        }
+
         String e = f.getEntiti().trim();
         String pkg = pakej(e);
         String slug = kebab(e);
@@ -455,7 +510,9 @@ public class PenjanaService {
         t.put("LIST_HEAD", listHead(ks));
         t.put("LIST_CELLS", listCells(ks));
         t.put("LIST_COLSPAN", String.valueOf(ks.stream().filter(Kol::papar).count() + 6));
-        t.put("FORM_INPUTS", formInputs(ks));
+        t.put("FORM_INPUTS", formInputs(ks, rujukan));
+        t.put("SERVICE_PILIHAN", servicePilihan(rujukan));
+        t.put("CONTROLLER_PILIHAN", controllerPilihan(rujukan));
         t.put("SQL_COLUMNS", sqlColumns(ks));
         t.put("SQL_MENU", sqlMenu(f, slug));
         if (f.isApi()) {
@@ -647,10 +704,66 @@ public class PenjanaService {
         return sb.toString();
     }
 
-    private String formInputs(List<Kol> ks) {
+    /** Pilihan menu turun untuk lajur kunci asing. */
+    private String servicePilihan(Map<String, LajurForm> rujukan) {
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<String, LajurForm> en : rujukan.entrySet()) {
+            LajurForm r = en.getValue();
+            String jadual = nz(r.getRujukanJadual());
+            if (!RE_SNAKE.matcher(jadual).matches()) continue;
+            String label = lajurLabel(jadual);
+            String sql = "select id, " + label + " as label from " + jadual + " order by " + label + " limit 500";
+            sb.append("\n    @Transactional(readOnly = true)\n")
+              .append("    public java.util.List<java.util.Map<String, Object>> pilihan").append(pascal(en.getKey()))
+              .append("() {\n")
+              .append("        return jdbc.queryForList(\"").append(sql).append("\");\n")
+              .append("    }\n");
+        }
+        return sb.toString();
+    }
+
+    /** Atribut model untuk setiap pilihan menu turun. */
+    private String controllerPilihan(Map<String, LajurForm> rujukan) {
+        StringBuilder sb = new StringBuilder();
+        for (String camel : rujukan.keySet()) {
+            sb.append("        m.addAttribute(\"pilihan").append(pascal(camel)).append("\", service.pilihan")
+              .append(pascal(camel)).append("());\n");
+        }
+        return sb.toString();
+    }
+
+    /** Lajur teks pertama jadual rujukan untuk dipaparkan dalam senarai pilihan. */
+    private String lajurLabel(String jadual) {
+        if (jdbc == null) return "id";
+        try {
+            List<String> kol = jdbc.queryForList("SELECT column_name FROM information_schema.columns "
+                    + "WHERE table_schema = current_schema() AND table_name = ? "
+                    + "AND data_type IN ('character varying', 'text') "
+                    + "AND column_name NOT IN ('id_daftar', 'id_kemaskini') "
+                    + "ORDER BY ordinal_position LIMIT 1", String.class, jadual);
+            return kol.isEmpty() ? "id" : kol.get(0);
+        } catch (Exception e) {
+            return "id";
+        }
+    }
+
+    private String formInputs(List<Kol> ks, Map<String, LajurForm> rujukan) {
         StringBuilder sb = new StringBuilder();
         for (Kol k : ks) {
             String c = k.camel();
+            if (rujukan.containsKey(c) && "LONG".equals(k.jenis())) {
+                sb.append("        <div class=\"mb-3\">\n")
+                  .append("          <label class=\"form-label\">").append(k.label())
+                  .append(k.wajib() ? " <span class=\"text-danger\">*</span>" : "").append("</label>\n")
+                  .append("          <select th:field=\"*{").append(c).append("}\" class=\"form-select\" th:errorclass=\"is-invalid\">\n")
+                  .append("            <option value=\"\">-- Pilih --</option>\n")
+                  .append("            <option th:each=\"o : ${pilihan").append(k.pascal())
+                  .append("}\" th:value=\"${o.id}\" th:text=\"${o.label}\"></option>\n")
+                  .append("          </select>\n")
+                  .append("          <div class=\"invalid-feedback\" th:errors=\"*{").append(c).append("}\"></div>\n")
+                  .append("        </div>\n");
+                continue;
+            }
             if ("BOOLEAN".equals(k.jenis())) {
                 sb.append("        <div class=\"form-check mb-3\">\n")
                   .append("          <input type=\"checkbox\" th:field=\"*{").append(c).append("}\" class=\"form-check-input\">\n")

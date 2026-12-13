@@ -2,6 +2,7 @@
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,8 +14,12 @@ import java.time.LocalDateTime;
 @Transactional
 public class @@ENTITY@@Service {
     private final @@ENTITY@@Repository repo;
+    private final JdbcTemplate jdbc;
 
-    public @@ENTITY@@Service(@@ENTITY@@Repository repo) { this.repo = repo; }
+    public @@ENTITY@@Service(@@ENTITY@@Repository repo, JdbcTemplate jdbc) {
+        this.repo = repo;
+        this.jdbc = jdbc;
+    }
 
     @Transactional(readOnly = true)
     public Page<@@ENTITY@@> cari(String q, Pageable p) {
@@ -25,7 +30,7 @@ public class @@ENTITY@@Service {
     public @@ENTITY@@ get(Long id) {
         return repo.findById(id).orElseThrow(() -> new IllegalArgumentException("@@LABEL@@ tidak wujud: " + id));
     }
-@@SERVICE_UNIK_METHODS@@
+@@SERVICE_UNIK_METHODS@@@@SERVICE_PILIHAN@@
     public @@ENTITY@@ simpan(@@ENTITY@@Form f) {
         @@ENTITY@@ e = f.getId() == null ? new @@ENTITY@@() : get(f.getId());
 @@SERVICE_ASSIGN@@

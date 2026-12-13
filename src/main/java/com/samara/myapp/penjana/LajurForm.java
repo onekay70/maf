@@ -10,6 +10,10 @@ public class LajurForm {
     private boolean unik;
     private boolean papar = true;
     private boolean cari;
+    /** Jadual rujukan jika lajur ini kunci asing (cth. kategori). */
+    private String rujukanJadual;
+    /** Lajur rujukan (biasanya id). */
+    private String rujukanLajur;
 
     public String getNama() { return nama; }
     public void setNama(String v) { this.nama = v; }
@@ -27,4 +31,8 @@ public class LajurForm {
     public void setPapar(boolean v) { this.papar = v; }
     public boolean isCari() { return cari; }
     public void setCari(boolean v) { this.cari = v; }
+    public String getRujukanJadual() { return rujukanJadual; }
+    public void setRujukanJadual(String v) { this.rujukanJadual = v; }
+    public String getRujukanLajur() { return rujukanLajur; }
+    public void setRujukanLajur(String v) { this.rujukanLajur = v; }
 }

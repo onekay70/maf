@@ -1,7 +1,9 @@
 package com.samara.myapp.penjana;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -21,6 +23,11 @@ public final class DdlParser {
             "^([a-z][a-z0-9]*(?:\\s+[a-z][a-z0-9]*)*?)\\s*(?:\\(\\s*(\\d+)\\s*(?:,\\s*(\\d+))?\\s*\\))?(?:\\s+with(?:out)?\\s+time\\s+zone)?$",
             Pattern.CASE_INSENSITIVE);
     private static final Set<String> ABAIKAN_NAMA = Set.of("id", "id_daftar", "tarikh_daftar", "id_kemaskini", "tarikh_kemaskini");
+    private static final Pattern FK_LAJUR = Pattern.compile(
+            "references\\s+\"?(\\w+)\"?\\s*\\(\\s*\"?(\\w+)\"?\\s*\\)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern FK_JADUAL = Pattern.compile(
+            "foreign\\s+key\\s*\\(\\s*\"?(\\w+)\"?\\s*\\)\\s*references\\s+\"?(\\w+)\"?\\s*\\(\\s*\"?(\\w+)\"?\\s*\\)",
+            Pattern.CASE_INSENSITIVE);
     private static final Set<String> PERMULAAN_KEKANGAN = Set.of(
             "primary", "foreign", "constraint", "unique", "check", "index", "key", "like", "exclude");
 
@@ -52,12 +59,33 @@ public final class DdlParser {
         }
         String badan = s.substring(mula, i - 1);
 
+        // Kunci asing peringkat jadual: FOREIGN KEY (lajur) REFERENCES jadual(lajur)
+        // Dibaca dahulu supaya lajur yang disebut lebih awal tetap mendapat rujukan.
+        Map<String, String[]> fkJadual = new LinkedHashMap<>();
+        for (String item : bahagi(badan)) {
+            String it = item.trim();
+            if (it.isEmpty()) continue;
+            String pertama = it.split("\\s+")[0].replace("\"", "").toLowerCase();
+            if (!"foreign".equals(pertama) && !"constraint".equals(pertama)) continue;
+            Matcher fk = FK_JADUAL.matcher(it);
+            if (fk.find()) {
+                String lajurFk = fk.group(1).trim().replace("\"", "").toLowerCase();
+                fkJadual.put(lajurFk, new String[]{fk.group(2).toLowerCase(), fk.group(3).toLowerCase()});
+            }
+        }
+
         for (String item : bahagi(badan)) {
             String it = item.trim();
             if (it.isEmpty()) continue;
             String pertama = it.split("\\s+")[0].replace("\"", "").toLowerCase();
             if (PERMULAAN_KEKANGAN.contains(pertama)) {
-                amaran.add("Kekangan dilangkau: " + ringkas(it));
+                Matcher fk = FK_JADUAL.matcher(it);
+                if (("foreign".equals(pertama) || "constraint".equals(pertama)) && fk.find()) {
+                    String lajurFk = fk.group(1).trim().replace("\"", "").toLowerCase();
+                    amaran.add("Kunci asing " + lajurFk + " → " + fk.group(2) + "(" + fk.group(3) + ") dibaca.");
+                } else {
+                    amaran.add("Kekangan dilangkau: " + ringkas(it));
+                }
                 continue;
             }
             String nama = pertama;
@@ -101,8 +129,18 @@ public final class DdlParser {
                     continue;
                 }
             }
-            l.setWajib(kekangan.contains("not null") || kekangan.contains("primary key"));
+            l.setWajib(!"BOOLEAN".equals(l.getJenis())
+                    && (kekangan.contains("not null") || kekangan.contains("primary key")));
             l.setUnik(kekangan.contains("unique") && !"BOOLEAN".equals(l.getJenis()) && !"TEXT".equals(l.getJenis()));
+            Matcher fk = FK_LAJUR.matcher(it);
+            if (fk.find()) {
+                l.setRujukanJadual(fk.group(1).toLowerCase());
+                l.setRujukanLajur(fk.group(2).toLowerCase());
+            } else if (fkJadual.containsKey(nama)) {
+                String[] r = fkJadual.get(nama);
+                l.setRujukanJadual(r[0]);
+                l.setRujukanLajur(r[1]);
+            }
             lajur.add(l);
         }
 

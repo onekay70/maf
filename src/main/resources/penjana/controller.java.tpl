@@ -31,13 +31,13 @@ public class @@ENTITY@@Controller {
     @GetMapping("/new")
     public String create(Model m) {
         m.addAttribute("form", new @@ENTITY@@Form());
-        return "modul/@@PKG@@/form";
+@@CONTROLLER_PILIHAN@@        return "modul/@@PKG@@/form";
     }
 
     @GetMapping("/{id}/edit")
     public String edit(@PathVariable Long id, Model m) {
         m.addAttribute("form", service.kepadaForm(service.get(id)));
-        return "modul/@@PKG@@/form";
+@@CONTROLLER_PILIHAN@@        return "modul/@@PKG@@/form";
     }
 
     @PostMapping

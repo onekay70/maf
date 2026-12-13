@@ -79,6 +79,35 @@ class PenjanaJanaTest {
     }
 
     @Test
+    void lajurKunciAsingMenjanaMenuTurunDanPilihan() {
+        GenForm f = form(false, true);
+        LajurForm kategori = new LajurForm();
+        kategori.setNama("kategori_id");
+        kategori.setLabel("Kategori");
+        kategori.setJenis("LONG");
+        kategori.setWajib(true);
+        kategori.setPapar(true);
+        kategori.setRujukanJadual("kategori");
+        kategori.setRujukanLajur("id");
+        f.setLajur(List.of(f.getLajur().get(0), kategori));
+
+        List<PenjanaService.GenFail> fail = new PenjanaService(null, null).jana(f);
+
+        String borang = cari(fail, "form.html");
+        assertTrue(borang.contains("<select th:field=\"*{kategoriId}\""), "menu turun tidak dijana: " + borang);
+        assertTrue(borang.contains("${pilihanKategoriId}"), "senarai pilihan tidak dijana");
+        assertTrue(borang.contains("th:value=\"${o.id}\""), "nilai pilihan salah");
+
+        String servis = cari(fail, "ProdukUjiService.java");
+        assertTrue(servis.contains("pilihanKategoriId()"), "kaedah pilihan tiada dalam servis");
+        assertTrue(servis.contains("from kategori"), "SQL pilihan tidak merujuk jadual kategori");
+
+        String controller = cari(fail, "ProdukUjiController.java");
+        assertTrue(controller.contains("model.addAttribute") || controller.contains("m.addAttribute"), "atribut model tiada");
+        assertTrue(controller.contains("\"pilihanKategoriId\""), "nama atribut model salah");
+    }
+
+    @Test
     void jadualSediaAdaTanpaMenuTiadaMigrasi() {
         List<PenjanaService.GenFail> fail = new PenjanaService(null, null).jana(form(true, false));
 
