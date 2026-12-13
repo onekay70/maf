@@ -80,6 +80,9 @@ Pengguna biasa tidak nampak kad Direktori Modul pada dashboard kerana tiada kump
 3. Untuk jadual sedia ada, jadual mesti ada `id BIGINT` (identity atau sequence) dan lajur audit
    `id_daftar`, `tarikh_daftar`, `id_kemaskini`, `tarikh_kemaskini`. Penjana menyemak jenis lajur
    supaya entiti lulus `ddl-auto=validate`, dan tidak menjana `CREATE TABLE`.
+   Lajur kunci asing (`REFERENCES jadual(id)` atau `FOREIGN KEY ... REFERENCES ...`) dikesan automatik.
+   Lajur itu mesti `BIGINT`/`LONG`. Borang yang dijana memaparkan menu turun dengan pilihan daripada
+   jadual rujukan (lajur teks pertama, maksimum 500 baris).
 4. Tekan **Pratonton fail** untuk semak semua fail sebelum menulis.
 5. Muat turun ZIP, atau tekan **Jana & tulis ke projek**. Tulis terus memerlukan
    `APP_GENERATOR_ENABLED=true` dan `APP_GENERATOR_PROJECT_DIR`; profil prod mengunci ciri ini.
@@ -104,6 +107,7 @@ Pengguna biasa tidak nampak kad Direktori Modul pada dashboard kerana tiada kump
 | `CAPTCHA_SITE_KEY`, `CAPTCHA_SECRET` | Cloudflare Turnstile (nilai lalai ialah kunci ujian) |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, `MAIL_FROM` | SMTP |
 | `FORWARD_HEADERS_STRATEGY` | `framework` HANYA di belakang proksi yang dipercayai |
+| `AUDIT_RETENTION_DAYS` | Padam jejak audit lebih lama daripada bilangan hari ini. `0` (lalai) = simpan selamanya |
 
 Rahsia tidak boleh di-commit. Gunakan `run-local.sh` (diabaikan oleh git) atau pemboleh ubah persekitaran.
 Contoh selamat untuk di-commit: `run-local.example.sh`.
@@ -122,6 +126,14 @@ Rahsia yang pernah dikomit dikesan oleh imbasan gitleaks dalam CI. Langkah putar
 - Profil `prod` enggan bermula jika akaun demo `admin` masih menggunakan `admin123` atau `user` masih
   menggunakan `user123` (`ProdAkaunGuard`). Lihat **Akaun demo di production** untuk langkah pembetulan.
 - Gambar muat naik disimpan di `app.upload-dir` (lalai `./uploads`, diabaikan oleh git) dan dihidang di `/uploads/**`.
+- Health check: `GET /actuator/health` (awam, tanpa butiran). Hanya endpoint `health` didedahkan.
+- Jejak audit disimpan selamanya secara lalai. Tetapkan `AUDIT_RETENTION_DAYS` (cth. `365`) untuk
+  memadam rekod lama semasa pembersihan harian 03:30. Uji pada pangkalan data salinan dahulu.
+- Sandaran dan pemulihan: lihat `PANDUAN-BACKUP.md`.
+- Imbasan CVE kebergantungan: `mvn -Pscan org.owasp:dependency-check-maven:check` (laporan dalam
+  `target/`). Aliran kerja `imbasan-kebergantungan` menjalankannya setiap Isnin. Dependabot membuka
+  PR kemas kini setiap minggu.
+- Ujian hujung-ke-hujung pelayar: lihat `e2e/` (Playwright dengan Chrome sedia ada).
 
 ## Ujian integrasi pangkalan data
 
@@ -139,6 +151,22 @@ mvn -B verify
 
 Jika `IT_DB_URL` tidak ditetapkan, ujian itu dilangkau dan baki ujian tetap berjalan. Ujian ini hanya
 membaca data; ia tidak memadam atau mengubah rekod.
+
+## Ujian hujung-ke-hujung (pelayar)
+
+`e2e/` mengandungi ujian Playwright yang membuka Chrome sebenar. Ia menyemak halaman log masuk,
+kata laluan salah, paksaan tukar kata laluan akaun demo dan `/actuator/health`.
+
+```bash
+cd e2e && npm install
+cd ..
+# aplikasi mesti berjalan pada 127.0.0.1:8087 dengan captcha dan MFA dimatikan
+BASE_URL=http://127.0.0.1:8087 node e2e/ujian-asas.mjs
+```
+
+Ujian ini menukar kata laluan `admin` dalam pangkalan data yang digunakan. Jalankan pada pangkalan
+data ujian, bukan production. Kata laluan lalai boleh ditukar dengan `E2E_ADMIN_LALUAN` dan
+`E2E_ADMIN_LALUAN_BAHARU`.
 
 ## Pangkalan data
 

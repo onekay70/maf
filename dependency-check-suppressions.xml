@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pengecualian imbasan kebergantungan (OWASP dependency-check).
+     Setiap pengecualian mesti ada nota sebab dan tarikh semak semula. -->
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+</suppressions>
