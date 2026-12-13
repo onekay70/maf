@@ -46,6 +46,22 @@ Kumpulan seperti Pengurusan Pengguna dan Sistem ialah menu induk. Ia hanya dipap
 yang dibenarkan untuk peranan aktif. Peranan PENGGUNA hanya nampak Dashboard dan Profil Saya.
 Pengguna biasa tidak nampak kad Direktori Modul pada dashboard kerana tiada kumpulan menu untuknya.
 
+## Cara tambah modul
+
+1. Log masuk sebagai ADMIN, kemudian buka **Sistem › Penjana CRUD**.
+2. Isi maklumat modul dan lajur, atau import struktur jadual:
+   - tampal `CREATE TABLE` untuk jadual baharu, atau
+   - masukkan nama jadual sedia ada dan tekan **Import ke borang**.
+3. Untuk jadual sedia ada, jadual mesti ada `id BIGINT` (identity atau sequence) dan lajur audit
+   `id_daftar`, `tarikh_daftar`, `id_kemaskini`, `tarikh_kemaskini`. Penjana menyemak jenis lajur
+   supaya entiti lulus `ddl-auto=validate`, dan tidak menjana `CREATE TABLE`.
+4. Tekan **Pratonton fail** untuk semak semua fail sebelum menulis.
+5. Muat turun ZIP, atau tekan **Jana & tulis ke projek**. Tulis terus memerlukan
+   `APP_GENERATOR_ENABLED=true` dan `APP_GENERATOR_PROJECT_DIR`; profil prod mengunci ciri ini.
+6. Mulakan semula aplikasi supaya Flyway berjalan dan kelas baharu dimuatkan.
+7. Beri capaian peranan lain melalui **Sistem › Capaian Modul**.
+8. Jalankan `mvn -B test`. Setiap modul dijana bersama ujian asap Controller.
+
 ## Laluan awam (tanpa login)
 
 `/`, `/katalog`, `/post`, `/post/{slug}`, `/tentang`, `/daftar`, `/login`, `/login/otp`, `/aktifkan`,
