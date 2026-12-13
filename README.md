@@ -1,8 +1,9 @@
 # MyApp v2 — Spring Boot 4.2.0 + AdminLTE 4
 
-Modul pentadbiran: Pengguna, Peranan, Peranan Pengguna, Modul, Capaian Modul, 14 jadual Penyelenggaraan Kod,
-Kandungan Laman (Katalog/Post), Komunikasi (Templat & Hantar Emel), Jejak Audit, Log Emel, Tetapan Sistem,
-Penjana CRUD, Profil Saya dan Kawalan Akaun.
+Modul pentadbiran: Dashboard, Profil Saya, Pengguna, Peranan, Peranan Pengguna, Kawalan Akaun, Modul,
+Capaian Modul, 14 jadual Penyelenggaraan Kod, Kandungan Laman (Katalog/Post), Komunikasi (Hantar Emel,
+Templat Emel, Log Emel), Jejak Audit, Tetapan Sistem dan Penjana CRUD. Menu disusun dalam kumpulan
+Pengurusan Pengguna, Kandungan Laman, Penyelenggaraan Kod, Komunikasi, Laporan & Audit dan Sistem.
 
 ## Jalankan (pembangunan)
 
@@ -27,6 +28,23 @@ mencetak OTP ke log (`app.mail.dev-log=true`). **Jangan** guna profil itu di pro
 - `user` / `user123` (peranan PENGGUNA, Dashboard + Profil Saya)
 
 Log masuk guna No. Pengenalan. MFA OTP dihantar ke emel pengguna.
+
+## Susunan menu
+
+| Susunan | Menu | Isi |
+|---|---|---|
+| 1 | Dashboard (`/dashboard`) | Ringkasan untuk semua peranan |
+| 2 | Profil Saya (`/admin/profil`) | Untuk semua peranan, termasuk PENGGUNA |
+| 10 | Pengurusan Pengguna | Pengguna, Peranan, Peranan Pengguna, Kawalan Akaun |
+| 20 | Kandungan Laman | Katalog, Post |
+| 30 | Penyelenggaraan Kod | Satu halaman; jenis kod dipilih di dalam halaman |
+| 40 | Komunikasi | Hantar Emel, Templat Emel, Log Emel |
+| 50 | Laporan & Audit | Jejak Audit |
+| 60 | Sistem | Modul, Capaian Modul, Tetapan Sistem, Penjana CRUD, Sokongan Pengguna, Dokumentasi API |
+
+Kumpulan seperti Pengurusan Pengguna dan Sistem ialah menu induk. Ia hanya dipaparkan jika ada anak
+yang dibenarkan untuk peranan aktif. Peranan PENGGUNA hanya nampak Dashboard dan Profil Saya.
+Pengguna biasa tidak nampak kad Direktori Modul pada dashboard kerana tiada kumpulan menu untuknya.
 
 ## Laluan awam (tanpa login)
 
@@ -84,4 +102,8 @@ membaca data; ia tidak memadam atau mengubah rekod.
 - Skema diurus **Flyway** (`src/main/resources/db/migration`), Hibernate `ddl-auto=validate`.
 - Jangan edit migrasi yang telah dijalankan; tambah `V{n}__...sql` baharu.
 - `V2` menggunakan `pgcrypto` untuk hash kata laluan demo (pengguna DB perlu hak mencipta extension).
-- Senarai migrasi: `V1` … `V16` (V16: menu Profil/Kawalan Akaun, emel 150 aksara, `token_reset.emel_baharu`).
+- Senarai migrasi: `V1` … `V19`. Versi terkini:
+  - `V16`: menu Profil/Kawalan Akaun, emel 150 aksara, `token_reset.emel_baharu`.
+  - `V17`: buang menu Profil sementara.
+  - `V18`: satu menu Penyelenggaraan Kod (`/admin/kod`).
+  - `V19`: susun semula menu, Profil Saya untuk semua peranan, kumpulan Laporan & Audit dan Sistem.
