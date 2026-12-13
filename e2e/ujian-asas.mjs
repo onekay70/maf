@@ -38,22 +38,44 @@ async function main() {
     await page.locator('.alert-danger').first().waitFor();
     ok('kata laluan salah ditolak');
 
-    // 3. Log masuk betul, kemudian diarahkan ke tukar kata laluan (akaun demo).
-    await page.goto(`${BASE}/login`);
-    await page.fill('input[name="username"]', 'admin');
-    await page.fill('input[name="password"]', LALUAN_LAMA);
-    await page.locator('form[action$="/login"] button[type="submit"]').click();
-    await page.waitForURL(/\/wajib-tukar-kata-laluan/);
-    ok('akaun demo diarahkan tukar kata laluan');
+    // 3. Log masuk: cuba kata laluan baharu dahulu (DB telah digunakan),
+    // kemudian lama (DB segar). Setiap cubaan muat semula /login supaya
+    // token CSRF baharu, seperti ujian mobil dan ujian ralat.
+    async function cuba(pw) {
+      await page.goto(`${BASE}/login`);
+      await page.fill('input[name="username"]', 'admin');
+      await page.fill('input[name="password"]', pw);
+      await page.locator('form:has(input[name="password"]) button[type="submit"]').first().click();
+      try {
+        await page.waitForURL(/\/wajib-tukar-kata-laluan|\/dashboard|\/login\?error/, { timeout: 15000 });
+      } catch { return null; }
+      return page.url().includes('/login?error') ? null : pw;
+    }
+    let pwDiguna = null;
+    for (const pw of [LALUAN_BAHARU, LALUAN_LAMA]) {
+      pwDiguna = await cuba(pw);
+      if (pwDiguna) break;
+    }
+    assert.ok(pwDiguna, 'log masuk gagal untuk kedua-dua kata laluan');
 
-    // 4. Tukar kata laluan.
-    await page.fill('input[name="kataLaluanSemasa"]', LALUAN_LAMA);
-    await page.fill('input[name="kataLaluanBaharu"]', LALUAN_BAHARU);
-    await page.fill('input[name="sahihKataLaluanBaharu"]', LALUAN_BAHARU);
-    await page.locator('form[action$="/wajib-tukar-kata-laluan"] button[type="submit"]').click();
-    await page.waitForURL(/\/dashboard/);
-    await page.locator('.app-sidebar').waitFor();
-    ok('kata laluan ditukar dan dashboard dibuka');
+    if (page.url().includes('wajib-tukar')) {
+      // DB segar: akaun demo diarahkan tukar kata laluan dahulu.
+      ok('akaun demo diarahkan tukar kata laluan');
+
+      // 4. Tukar kata laluan.
+      await page.fill('input[name="kataLaluanSemasa"]', pwDiguna);
+      await page.fill('input[name="kataLaluanBaharu"]', LALUAN_BAHARU);
+      await page.fill('input[name="sahihKataLaluanBaharu"]', LALUAN_BAHARU);
+      await page.locator('form[action$="/wajib-tukar-kata-laluan"] button[type="submit"]').click();
+      await page.waitForURL(/\/dashboard/);
+      await page.locator('.app-sidebar').waitFor();
+      ok('kata laluan ditukar dan dashboard dibuka');
+    } else {
+      // DB telah digunakan: kata laluan baharu sudah dipakai pada larian lepas
+      // dan penanda tukar kata laluan sudah dibersihkan.
+      await page.waitForURL(/\/dashboard/);
+      ok('log masuk dengan kata laluan baharu pada DB telah digunakan');
+    }
 
     // 5. Pengguna yang ditanda tidak boleh kembali ke borang tukar kata laluan.
     await page.goto(`${BASE}/wajib-tukar-kata-laluan`);
