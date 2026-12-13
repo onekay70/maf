@@ -681,23 +681,33 @@ public class PenjanaService {
 
     private String listHead(List<Kol> ks) {
         StringBuilder sb = new StringBuilder();
-        for (Kol k : ks) if (k.papar()) sb.append("            <th>").append(k.label()).append("</th>\n");
+        int i = 0;
+        for (Kol k : ks) {
+            if (!k.papar()) continue;
+            // Lajur ke-4 dan seterusnya disembunyi pada skrin kecil (Fasa 2).
+            sb.append("            <th").append(i >= 3 ? " class=\"d-none d-lg-table-cell\"" : "").append(">")
+              .append(k.label()).append("</th>\n");
+            i++;
+        }
         return sb.toString();
     }
 
     private String listCells(List<Kol> ks) {
         StringBuilder sb = new StringBuilder();
+        int i = 0;
         for (Kol k : ks) {
             if (!k.papar()) continue;
             String c = k.camel();
+            String cls = i >= 3 ? " class=\"d-none d-lg-table-cell\"" : "";
+            i++;
             sb.append("            ");
             switch (k.jenis()) {
-                case "BOOLEAN" -> sb.append("<td><span class=\"badge\" th:classappend=\"${e.").append(c)
+                case "BOOLEAN" -> sb.append("<td").append(cls).append("><span class=\"badge\" th:classappend=\"${e.").append(c)
                         .append("} ? 'text-bg-success' : 'text-bg-secondary'\" th:text=\"${e.").append(c)
                         .append("} ? 'Ya' : 'Tidak'\"></span></td>");
-                case "DATE" -> sb.append("<td th:text=\"${#temporals.format(e.").append(c).append(", 'dd/MM/yyyy')}\"></td>");
-                case "DATETIME" -> sb.append("<td th:text=\"${#temporals.format(e.").append(c).append(", 'dd/MM/yyyy HH:mm')}\"></td>");
-                default -> sb.append("<td th:text=\"${e.").append(c).append("}\"></td>");
+                case "DATE" -> sb.append("<td").append(cls).append(" th:text=\"${#temporals.format(e.").append(c).append(", 'dd/MM/yyyy')}\"></td>");
+                case "DATETIME" -> sb.append("<td").append(cls).append(" th:text=\"${#temporals.format(e.").append(c).append(", 'dd/MM/yyyy HH:mm')}\"></td>");
+                default -> sb.append("<td").append(cls).append(" th:text=\"${e.").append(c).append("}\"></td>");
             }
             sb.append('\n');
         }

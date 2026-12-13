@@ -201,6 +201,22 @@ body::before {
 .app-content-header .breadcrumb { font-size: .85rem; }
 .app-content-header .breadcrumb a { color: var(--bs-secondary-color); text-decoration: none; }
 .app-content-header .breadcrumb a:hover { color: var(--bs-primary); }
+
+/* ---------- Mobil (Fasa 2) ---------- */
+@media (max-width: 767.98px) {
+  .pagination { flex-wrap: wrap; }
+  .pager-nav { width: 100%; overflow-x: auto; }
+  .pager-nav .pagination { flex-wrap: nowrap; }
+  .app-header .navbar-nav .nav-link { padding-left: .5rem; padding-right: .5rem; }
+  .table > tbody > tr > td .btn { min-height: 38px; }
+  .small-box .inner h3 { font-size: 1.6rem; }
+}
+@media (max-width: 575.98px) {
+  .app-content { padding-left: .5rem; padding-right: .5rem; }
+  .card-body { padding: .75rem; }
+  .pagination .page-link { padding: .35rem .55rem; }
+}
+
 .card-title { font-weight: 600; }
 .table > thead th { font-weight: 600; color: var(--bs-secondary-color); white-space: nowrap; }
 .table > tbody > tr > td { vertical-align: middle; }

@@ -13,14 +13,14 @@
       <table class="table table-striped table-hover table-sm mb-0 align-middle">
         <thead>
           <tr>
-            <th>ID</th>
+            <th class="d-none d-md-table-cell">ID</th>
 @@LIST_HEAD@@            <th:block th:replace="~{fragments/common :: auditHead}"></th:block>
             <th></th>
           </tr>
         </thead>
         <tbody>
           <tr th:each="e : ${page.content}">
-            <td th:text="${e.id}"></td>
+            <td class="d-none d-md-table-cell" th:text="${e.id}"></td>
 @@LIST_CELLS@@            <th:block th:replace="~{fragments/common :: auditCells(${e})}"></th:block>
             <td th:replace="~{fragments/common :: actions(${base}, ${e.id})}"></td>
           </tr>

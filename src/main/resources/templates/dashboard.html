@@ -7,6 +7,8 @@
     .portal-tile { transition: transform .15s ease, box-shadow .15s ease; }
     .portal-tile:hover { transform: translateY(-3px); box-shadow: var(--bs-box-shadow); }
     .portal-icon { width: 46px; height: 46px; flex: 0 0 46px; font-size: 1.35rem; }
+    .dashboard-chart { position: relative; height: 240px; }
+    @media (max-width: 575.98px) { .dashboard-chart { height: 170px; } }
   </style>
 
   <div th:replace="~{fragments/page :: header('Dashboard', 'Dashboard')}"></div>
@@ -75,7 +77,7 @@
         <div class="card-body">
           <div class="row g-4 align-items-center">
             <div class="col-md-6">
-              <div style="position: relative; height: 240px;"><canvas id="roleChart"></canvas></div>
+              <div class="dashboard-chart"><canvas id="roleChart"></canvas></div>
             </div>
             <div class="col-md-6">
               <div th:each="l, st : ${labels}" class="mb-3">
@@ -117,7 +119,7 @@
       <div class="card" th:if="${adaMenu}">
         <div class="card-header d-flex flex-wrap align-items-center gap-2">
           <h3 class="card-title mb-0 me-auto">Direktori Modul</h3>
-          <div class="input-group input-group-sm" style="max-width: 16rem;">
+          <div class="input-group input-group-sm flex-grow-1 flex-sm-grow-0" style="max-width: 16rem;">
             <span class="input-group-text"><i class="bi bi-search"></i></span>
             <input id="portalSearch" type="search" class="form-control" placeholder="Cari modul..." autocomplete="off">
           </div>

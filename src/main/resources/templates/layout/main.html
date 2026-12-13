@@ -70,7 +70,12 @@
             </div>
           </form>
         </li>
-        <li class="nav-item me-2"><div th:replace="~{fragments/glass-level :: control}"></div></li>
+        <li class="nav-item d-lg-none">
+          <button class="nav-link border-0 bg-transparent" type="button" data-bs-toggle="collapse"
+                  data-bs-target="#carianMobil" aria-expanded="false" aria-controls="carianMobil"
+                  aria-label="Cari"><i class="bi bi-search"></i></button>
+        </li>
+        <li class="nav-item me-2 d-none d-md-block"><div th:replace="~{fragments/glass-level :: control}"></div></li>
         <li class="nav-item me-2">
           <button id="themeBtn" type="button" class="btn btn-outline-secondary btn-sm" aria-label="Tukar tema"><i class="bi bi-sun"></i></button>
         </li>
@@ -105,6 +110,12 @@
           </div>
         </li>
       </ul>
+    </div>
+    <div class="collapse w-100 px-3 pb-2 d-lg-none" id="carianMobil">
+      <form th:action="@{/admin/carian}" method="get" role="search" class="d-flex gap-2">
+        <input class="form-control" type="search" name="q" placeholder="Cari modul..." aria-label="Carian global" autocomplete="off">
+        <button class="btn btn-primary" type="submit">Cari</button>
+      </form>
     </div>
   </nav>
 

@@ -5,7 +5,8 @@
   "description": "Ujian hujung-ke-hujung pelayar untuk MyApp",
   "scripts": {
     "ujian": "node ujian-asas.mjs",
-    "ujian-ralat": "node ujian-ralat.mjs"
+    "ujian-ralat": "node ujian-ralat.mjs",
+    "ujian-mobil": "node ujian-mobil.mjs"
   },
   "dependencies": {
     "playwright-core": "^1.58.0"

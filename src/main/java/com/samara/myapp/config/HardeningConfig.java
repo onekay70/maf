@@ -3,6 +3,7 @@ package com.samara.myapp.config;
 import com.samara.myapp.security.FiturGuardFilter;
 import com.samara.myapp.security.RateLimitFilter;
 import com.samara.myapp.security.SecurityHeadersFilter;
+import com.samara.myapp.security.SesiAwalFilter;
 import com.samara.myapp.service.TetapanSistemService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -29,6 +30,13 @@ public class HardeningConfig {
             @Value("${app.fitur.sokongan-laluan:/sokongan,/admin/sokongan}") String sokonganLaluan) {
         var r = new FilterRegistrationBean<>(new FiturGuardFilter(tetapan, sokonganLaluan));
         r.setOrder(Ordered.HIGHEST_PRECEDENCE + 20);
+        return r;
+    }
+
+    @Bean
+    FilterRegistrationBean<SesiAwalFilter> sesiAwalFilter() {
+        var r = new FilterRegistrationBean<>(new SesiAwalFilter());
+        r.setOrder(Ordered.HIGHEST_PRECEDENCE + 5);
         return r;
     }
 

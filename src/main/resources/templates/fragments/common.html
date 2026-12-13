@@ -14,8 +14,8 @@
   <!-- Kepala kad senarai gaya AdminLTE: tajuk di kiri, carian + butang tambah di kanan -->
   <div th:fragment="listHeader(tajuk, base, q, tambah)" class="card-header d-flex flex-wrap align-items-center gap-2">
     <h3 class="card-title mb-0 me-auto" th:text="${tajuk}">Senarai</h3>
-    <form method="get" th:action="@{${base}}" class="d-flex gap-2" role="search">
-      <div class="input-group input-group-sm" style="min-width: 13rem">
+    <form method="get" th:action="@{${base}}" class="d-flex gap-2 flex-grow-1 flex-sm-grow-0" role="search">
+      <div class="input-group input-group-sm" style="min-width: 9rem">
         <span class="input-group-text"><i class="bi bi-search"></i></span>
         <input type="search" name="q" th:value="${q}" class="form-control" placeholder="Cari..." aria-label="Carian">
       </div>
@@ -26,8 +26,8 @@
     </a>
   </div>
 
-  <form th:fragment="search(base, q)" method="get" th:action="@{${base}}" class="d-flex gap-2" role="search">
-    <div class="input-group input-group-sm" style="min-width: 13rem">
+  <form th:fragment="search(base, q)" method="get" th:action="@{${base}}" class="d-flex gap-2 flex-grow-1 flex-sm-grow-0" role="search">
+    <div class="input-group input-group-sm" style="min-width: 9rem">
       <span class="input-group-text"><i class="bi bi-search"></i></span>
       <input type="search" name="q" th:value="${q}" class="form-control" placeholder="Cari..." aria-label="Carian">
     </div>
@@ -73,7 +73,7 @@
             th:text="${page.empty ? 0 : page.number * page.size + page.numberOfElements}">0</span>
       daripada <span th:text="${page.totalElements}">0</span> rekod
     </small>
-    <nav th:if="${total > 1}" aria-label="Navigasi halaman">
+    <nav th:if="${total > 1}" class="pager-nav" aria-label="Navigasi halaman">
       <ul class="pagination pagination-sm mb-0">
         <li class="page-item" th:classappend="${!page.hasPrevious()} ? 'disabled'">
           <a class="page-link" th:href="${page.hasPrevious()} ? @{${base}(q=${q}, page=${cur - 1})} : '#'" aria-label="Sebelum">

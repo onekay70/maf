@@ -10,20 +10,20 @@
       <table class="table table-striped table-hover mb-0 align-middle">
         <thead>
           <tr>
-            <th>No. Pengenalan</th><th>Nama</th><th>Emel</th><th>Status Akaun</th>
-            <th class="text-center">Cubaan Gagal</th><th>Status Kunci</th><th class="text-end">Tindakan</th>
+            <th>No. Pengenalan</th><th>Nama</th><th class="d-none d-md-table-cell">Emel</th><th>Status Akaun</th>
+            <th class="text-center d-none d-lg-table-cell">Cubaan Gagal</th><th>Status Kunci</th><th class="text-end">Tindakan</th>
           </tr>
         </thead>
         <tbody>
           <tr th:each="p : ${page.content}" th:with="k=${kunci[p.noPengenalan]}">
             <td th:text="${p.noPengenalan}"></td>
             <td th:text="${p.nama}"></td>
-            <td th:text="${p.emel}"></td>
+            <td class="d-none d-md-table-cell" th:text="${p.emel}"></td>
             <td>
               <span class="badge" th:classappend="${p.aktif} ? 'text-bg-success' : 'text-bg-secondary'"
                     th:text="${p.aktif} ? 'Aktif' : 'Tidak Aktif'"></span>
             </td>
-            <td class="text-center" th:text="${k != null ? k.cubaan : 0}">0</td>
+            <td class="text-center d-none d-lg-table-cell" th:text="${k != null ? k.cubaan : 0}">0</td>
             <td>
               <span th:if="${k != null and k.terkunci}" class="badge text-bg-danger"
                     th:text="|Dikunci hingga ${#temporals.format(k.kunciHingga, 'dd/MM HH:mm')}|"></span>
