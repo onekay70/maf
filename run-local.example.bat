@@ -20,7 +20,7 @@ set "MAIL_PASSWORD=abcdefghijklmnop"
 set "MAIL_FROM=nama.kau@gmail.com"
 
 REM --- JWT (minimum 32 aksara, rawak) ---
-set "JWT_SECRET=tukar-dengan-rahsia-rawak-yang-panjang-min-32-aksara"
+set "JWT_SECRET=GANTI_DENGAN_RAHSIA_RAWAK"
 
 REM --- Lain-lain ---
 set "APP_BASE_URL=http://localhost:8084"

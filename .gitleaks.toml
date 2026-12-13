@@ -1,0 +1,16 @@
+# Konfigurasi gitleaks untuk projek ini.
+# Nilai di bawah ialah data ujian/ contoh, bukan rahsia sebenar.
+# Jangan tambah nilai sebenar di sini — putar nilai itu dan buang dari kod.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Nilai ujian dalam ProdGuardTest dan kunci ujian Turnstile"
+
+regexes = [
+  '''0x4AAAAAAAkunciSiteSebenar''',
+  '''0x4BBBBBBBkunciSecretSebenar''',
+  '''rahsia-panjang-yang-cukup-untuk-hs256-32aksara''',
+  '''rahsia-ujian-integrasi-yang-cukup-panjang-untuk-hs256''',
+]

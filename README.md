@@ -48,6 +48,8 @@ Log masuk guna No. Pengenalan. MFA OTP dihantar ke emel pengguna.
 
 Rahsia tidak boleh di-commit. Gunakan `run-local.sh` (diabaikan oleh git) atau pemboleh ubah persekitaran.
 Contoh selamat untuk di-commit: `run-local.example.sh`.
+Rahsia yang pernah dikomit dikesan oleh imbasan gitleaks dalam CI. Langkah putar rahsia ada dalam
+`PANDUAN-PUTAR-RAHSIA.md`.
 
 ## Operasi & keselamatan
 

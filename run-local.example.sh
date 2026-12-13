@@ -22,7 +22,7 @@ export MAIL_PASSWORD='abcdefghijklmnop'
 export MAIL_FROM='nama.kau@gmail.com'
 
 # --- JWT (minimum 32 aksara, rawak) ---
-export JWT_SECRET='tukar-dengan-rahsia-rawak-yang-panjang-min-32-aksara'
+export JWT_SECRET='GANTI_DENGAN_RAHSIA_RAWAK'
 
 # --- Lain-lain ---
 export APP_BASE_URL='http://localhost:8084'
