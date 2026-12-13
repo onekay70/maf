@@ -42,6 +42,18 @@ server:
         same-site: lax
         secure: ${SESSION_COOKIE_SECURE:false}   # set true bila guna HTTPS
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health          # hanya /actuator/health didedahkan
+  endpoint:
+    health:
+      show-details: never        # jangan bocorkan butiran DB/SMTP kepada orang awam
+  health:
+    mail:
+      enabled: false             # SMTP perlahan; jangan jadikan health bergantung padanya
+
 springdoc:
   paths-to-match: /api/**
   swagger-ui:
@@ -71,3 +83,6 @@ app:
   pembersihan:
     enabled: true
     cron: "0 30 3 * * *"   # setiap hari 03:30 (OTP/token/kunci tamat sahaja)
+  audit:
+    # 0 = simpan jejak audit selamanya. Tetapkan hari (cth. 365) untuk memadam rekod lama.
+    simpan-hari: ${AUDIT_RETENTION_DAYS:0}

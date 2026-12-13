@@ -9,7 +9,8 @@ import org.springframework.stereotype.Service;
 
 /**
  * Pembersihan berkala rekod sementara yang sudah tamat supaya jadual tidak membesar tanpa had.
- * Tidak menyentuh jejak_audit atau log_emel (data audit disimpan mengikut dasar operasi).
+ * Jejak audit hanya dipadam jika {@code app.audit.simpan-hari} lebih besar daripada 0.
+ * Log emel tidak disentuh.
  */
 @Service
 public class PembersihanService {
@@ -18,6 +19,7 @@ public class PembersihanService {
     private final JdbcTemplate jdbc;
 
     @Value("${app.pembersihan.enabled:true}") private boolean enabled;
+    @Value("${app.audit.simpan-hari:0}") private int simpanHari;
 
     public PembersihanService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
@@ -29,7 +31,13 @@ public class PembersihanService {
             int token = jdbc.update("DELETE FROM token_reset WHERE tamat_tempoh < now() - interval '7 days'");
             int kunci = jdbc.update("DELETE FROM percubaan_login "
                     + "WHERE kunci_hingga IS NOT NULL AND kunci_hingga < now() - interval '1 day'");
-            log.info("Pembersihan selesai: otp={}, token_reset={}, percubaan_login={}", otp, token, kunci);
+            int audit = 0;
+            if (simpanHari > 0) {
+                audit = jdbc.update("DELETE FROM jejak_audit "
+                        + "WHERE tarikh < now() - (? * interval '1 day')", simpanHari);
+            }
+            log.info("Pembersihan selesai: otp={}, token_reset={}, percubaan_login={}, jejak_audit={}",
+                    otp, token, kunci, audit);
         } catch (Exception e) {
             log.warn("Pembersihan gagal: {}", e.getMessage());
         }

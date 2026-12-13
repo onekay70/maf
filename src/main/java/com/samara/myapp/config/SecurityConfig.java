@@ -162,7 +162,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/", "/tentang", "/katalog", "/katalog/**", "/post", "/post/**", "/uploads/**",
                         "/login", "/login/otp", "/login/otp/**", "/daftar", "/aktifkan", "/sahkan-emel",
-                        "/lupa-kata-laluan", "/reset-kata-laluan", "/error").permitAll()
+                        "/lupa-kata-laluan", "/reset-kata-laluan", "/error",
+                        "/actuator/health", "/actuator/health/**").permitAll()
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").access(adminAktif)
                 .requestMatchers("/admin/**").access(modulAccess)
                 .anyRequest().authenticated())
