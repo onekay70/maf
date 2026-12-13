@@ -15,6 +15,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.DisabledException;
@@ -42,7 +45,10 @@ import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import tools.jackson.databind.json.JsonMapper;
 
+import java.io.IOException;
+import java.net.URI;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -54,8 +60,13 @@ public class SecurityConfig {
     /** Rantai 1: REST API. Stateless, JWT bearer, CORS, tanpa CSRF. Peranan ADMIN sahaja. */
     @Bean
     @Order(1)
-    SecurityFilterChain apiChain(HttpSecurity http, JwtAuthenticationConverter jwtConverter) throws Exception {
+    SecurityFilterChain apiChain(HttpSecurity http, JwtAuthenticationConverter jwtConverter, JsonMapper jsonMapper) throws Exception {
         http
+            .exceptionHandling(e -> e
+                .authenticationEntryPoint((req, res, ex) -> tulisJson(req, res, jsonMapper, HttpStatus.UNAUTHORIZED,
+                        "Tidak dibenarkan", "Sila log masuk dahulu atau gunakan token yang sah."))
+                .accessDeniedHandler((req, res, ex) -> tulisJson(req, res, jsonMapper, HttpStatus.FORBIDDEN,
+                        "Akses tidak dibenarkan", "Anda tidak mempunyai capaian untuk sumber ini.")))
             .securityMatcher("/api/**")
             .cors(Customizer.withDefaults())
             .csrf(AbstractHttpConfigurer::disable)
@@ -66,6 +77,22 @@ public class SecurityConfig {
                 .anyRequest().hasRole("ADMIN"))
             .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtConverter)));
         return http.build();
+    }
+
+    /** Tulis ralat API sebagai JSON problem+json supaya laluan /api/** tidak pernah pulangkan HTML. */
+    private static void tulisJson(HttpServletRequest req, jakarta.servlet.http.HttpServletResponse res, JsonMapper jsonMapper,
+                                  HttpStatus status, String tajuk, String mesej) throws IOException {
+        String uri = req.getRequestURI();
+        String konteks = req.getContextPath() == null ? "" : req.getContextPath();
+        String laluan = uri != null && uri.startsWith(konteks) ? uri.substring(konteks.length()) : uri;
+        ProblemDetail p = ProblemDetail.forStatusAndDetail(status, mesej);
+        p.setTitle(tajuk);
+        p.setType(URI.create("about:blank"));
+        p.setProperty("path", laluan);
+        res.setStatus(status.value());
+        res.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+        // JsonMapper bean Spring Boot 4 (Jackson 3) termasuk mixin ProblemDetail.
+        res.getWriter().write(jsonMapper.writeValueAsString(p));
     }
 
     /**
