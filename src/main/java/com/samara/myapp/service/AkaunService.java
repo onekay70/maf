@@ -84,6 +84,7 @@ public class AkaunService {
         ResetToken t = opt.get();
         Pengguna p = t.getPengguna();
         p.setKataLaluan(encoder.encode(kataLaluanBaru));
+        p.setMestiTukarKataLaluan(false);
         penggunaRepo.save(p);
         t.setDigunakan(true);
         tokenRepo.save(t);

@@ -2,8 +2,10 @@ package com.samara.myapp.config;
 
 import com.samara.myapp.audit.AuditTrailService;
 import com.samara.myapp.repo.CapaianModulRepository;
+import com.samara.myapp.repo.PenggunaRepository;
 import com.samara.myapp.security.CaptchaLoginFilter;
 import com.samara.myapp.security.MfaSuccessHandler;
+import com.samara.myapp.security.WajibTukarKataLaluanFilter;
 import com.samara.myapp.service.ActiveRoleService;
 import com.samara.myapp.service.CaptchaService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -32,6 +34,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -117,7 +120,7 @@ public class SecurityConfig {
     @Order(2)
     SecurityFilterChain webChain(HttpSecurity http, MfaSuccessHandler mfaSuccessHandler,
                                  CaptchaService captcha, AuditTrailService audit,
-                                 SessionRegistry sessionRegistry,
+                                 SessionRegistry sessionRegistry, PenggunaRepository penggunaRepo,
                                  @Qualifier("modulAccess") AuthorizationManager<RequestAuthorizationContext> modulAccess,
                                  @Qualifier("adminAktif") AuthorizationManager<RequestAuthorizationContext> adminAktif) throws Exception {
         AuthenticationFailureHandler failure = (req, res, ex) -> {
@@ -153,7 +156,8 @@ public class SecurityConfig {
                 .maximumSessions(3)
                     .sessionRegistry(sessionRegistry)
                     .expiredUrl("/login?expired"))
-            .addFilterBefore(new CaptchaLoginFilter(captcha), UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(new CaptchaLoginFilter(captcha), UsernamePasswordAuthenticationFilter.class)
+            .addFilterAfter(new WajibTukarKataLaluanFilter(penggunaRepo), AuthorizationFilter.class);
         return http.build();
     }
 

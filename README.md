@@ -28,6 +28,31 @@ mencetak OTP ke log (`app.mail.dev-log=true`). **Jangan** guna profil itu di pro
 - `user` / `user123` (peranan PENGGUNA, Dashboard + Profil Saya)
 
 Log masuk guna No. Pengenalan. MFA OTP dihantar ke emel pengguna.
+Akaun demo `admin` (`admin123`) dan `user` (`user123`) yang masih menggunakan kata laluan lalai ditanda
+oleh migrasi `V20`/`V21`. Akaun itu mesti tukar kata laluan dahulu selepas log masuk sebelum boleh
+membuka halaman lain.
+
+### Akaun demo di production
+
+Profil `prod` menjalankan `ProdAkaunGuard` selepas Flyway. Aplikasi enggan bermula jika `admin` masih
+menggunakan `admin123` atau `user` masih menggunakan `user123`. Mesej ralat menyebut akaun yang gagal.
+
+Cara membetulkannya:
+
+1. Tukar kata laluan akaun itu terus dalam pangkalan data (pgcrypto dipasang oleh `V2`):
+
+   ```sql
+   UPDATE pengguna
+   SET kata_laluan = crypt('KataLaluanBaharu#2026', gen_salt('bf', 10)),
+       mesti_tukar_kata_laluan = FALSE
+   WHERE no_pengenalan = 'admin';   -- ulang untuk 'user'
+   ```
+
+2. Atau padam akaun demo melalui **Sistem › Pengguna** jika akaun itu tidak diperlukan.
+3. Mulakan semula aplikasi. `ProdAkaunGuard` akan lulus jika tiada akaun demo berguna kata laluan lalai.
+
+Untuk membuka aplikasi sementara tanpa membaiki data, tetapkan `APP_PRODGUARD_MODE=warn`. Mod itu hanya
+mencatat amaran dalam log. Jangan biarkan tetapan itu kekal. Uji log masuk sekali selepas menukar kata laluan.
 
 ## Susunan menu
 
@@ -94,6 +119,8 @@ Rahsia yang pernah dikomit dikesan oleh imbasan gitleaks dalam CI. Langkah putar
 - Buka kunci akaun: **Pentadbiran › Kawalan Akaun › ikon buka kunci** (rekod `percubaan_login` dipadam).
 - Tukar emel: perlukan kata laluan semasa; emel baharu hanya berkuat kuasa selepas pautan pengesahan diklik.
 - Tukar kata laluan menamatkan semua sesi lain pengguna tersebut.
+- Profil `prod` enggan bermula jika akaun demo `admin` masih menggunakan `admin123` atau `user` masih
+  menggunakan `user123` (`ProdAkaunGuard`). Lihat **Akaun demo di production** untuk langkah pembetulan.
 - Gambar muat naik disimpan di `app.upload-dir` (lalai `./uploads`, diabaikan oleh git) dan dihidang di `/uploads/**`.
 
 ## Ujian integrasi pangkalan data
@@ -118,8 +145,10 @@ membaca data; ia tidak memadam atau mengubah rekod.
 - Skema diurus **Flyway** (`src/main/resources/db/migration`), Hibernate `ddl-auto=validate`.
 - Jangan edit migrasi yang telah dijalankan; tambah `V{n}__...sql` baharu.
 - `V2` menggunakan `pgcrypto` untuk hash kata laluan demo (pengguna DB perlu hak mencipta extension).
-- Senarai migrasi: `V1` … `V19`. Versi terkini:
+- Senarai migrasi: `V1` … `V21`. Versi terkini:
   - `V16`: menu Profil/Kawalan Akaun, emel 150 aksara, `token_reset.emel_baharu`.
   - `V17`: buang menu Profil sementara.
   - `V18`: satu menu Penyelenggaraan Kod (`/admin/kod`).
   - `V19`: susun semula menu, Profil Saya untuk semua peranan, kumpulan Laporan & Audit dan Sistem.
+  - `V20`: lajur `mesti_tukar_kata_laluan`; akaun `admin` yang masih guna `admin123` mesti tukar kata laluan.
+  - `V21`: akaun demo `user` yang masih guna `user123` juga mesti tukar kata laluan.

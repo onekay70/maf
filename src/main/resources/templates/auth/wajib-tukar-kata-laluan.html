@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html th:replace="~{layout/public :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Tukar Kata Laluan - MyApp</title></head>
+<body>
+<main class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5 col-xl-4">
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <div class="text-center mb-4">
+            <div class="icon-box rounded-circle bg-warning-subtle text-warning d-inline-flex align-items-center justify-content-center mb-2"><i class="bi bi-shield-lock"></i></div>
+            <h4 class="mb-1">Tukar Kata Laluan</h4>
+            <p class="text-secondary mb-0">Akaun anda masih menggunakan kata laluan lalai.</p>
+          </div>
+          <div class="alert alert-warning small">
+            Tukar kata laluan sebelum meneruskan. Kata laluan baharu mesti 8-100 aksara dan berbeza daripada kata laluan semasa.
+          </div>
+          <form th:action="@{/wajib-tukar-kata-laluan}" th:object="${form}" method="post">
+            <div class="mb-3">
+              <label class="form-label">Kata laluan semasa</label>
+              <input type="password" th:field="*{kataLaluanSemasa}" class="form-control"
+                     th:classappend="${#fields.hasErrors('kataLaluanSemasa')} ? 'is-invalid'" required autofocus>
+              <div class="invalid-feedback" th:if="${#fields.hasErrors('kataLaluanSemasa')}"
+                   th:errors="*{kataLaluanSemasa}">ralat</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Kata laluan baharu</label>
+              <input type="password" th:field="*{kataLaluanBaharu}" class="form-control"
+                     th:classappend="${#fields.hasErrors('kataLaluanBaharu')} ? 'is-invalid'" required>
+              <div class="invalid-feedback" th:if="${#fields.hasErrors('kataLaluanBaharu')}"
+                   th:errors="*{kataLaluanBaharu}">ralat</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Sahkan kata laluan baharu</label>
+              <input type="password" th:field="*{sahihKataLaluanBaharu}" class="form-control"
+                     th:classappend="${#fields.hasErrors('sahihKataLaluanBaharu')} ? 'is-invalid'" required>
+              <div class="invalid-feedback" th:if="${#fields.hasErrors('sahihKataLaluanBaharu')}"
+                   th:errors="*{sahihKataLaluanBaharu}">ralat</div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Simpan Kata Laluan Baharu</button>
+          </form>
+          <form th:action="@{/logout}" method="post" class="text-center mt-3">
+            <button type="submit" class="btn btn-link btn-sm text-secondary">Log keluar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

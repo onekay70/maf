@@ -26,6 +26,9 @@ public class Pengguna extends Auditable {
 
     private boolean aktif = true;
 
+    @Column(name = "mesti_tukar_kata_laluan", nullable = false)
+    private boolean mestiTukarKataLaluan = false;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getNoPengenalan() { return noPengenalan; }
@@ -40,4 +43,6 @@ public class Pengguna extends Auditable {
     public void setKataLaluan(String v) { this.kataLaluan = v; }
     public boolean isAktif() { return aktif; }
     public void setAktif(boolean aktif) { this.aktif = aktif; }
+    public boolean isMestiTukarKataLaluan() { return mestiTukarKataLaluan; }
+    public void setMestiTukarKataLaluan(boolean v) { this.mestiTukarKataLaluan = v; }
 }
