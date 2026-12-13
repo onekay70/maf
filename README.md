@@ -60,6 +60,23 @@ Contoh selamat untuk di-commit: `run-local.example.sh`.
 - Tukar kata laluan menamatkan semua sesi lain pengguna tersebut.
 - Gambar muat naik disimpan di `app.upload-dir` (lalai `./uploads`, diabaikan oleh git) dan dihidang di `/uploads/**`.
 
+## Ujian integrasi pangkalan data
+
+CI menjalankan PostgreSQL 17 sebagai service dan menjalankan
+`PangkalanDataIntegrasiTest`. Ujian itu memulakan konteks Spring dengan DB sebenar, jadi ia gagal jika
+ada migrasi Flyway yang rosak atau entiti tidak sepadan dengan skema (`ddl-auto=validate`).
+
+Jalankan secara tempatan:
+
+```bash
+docker compose up -d postgres
+export IT_DB_URL='jdbc:postgresql://localhost:5432/myapp' IT_DB_USER=myapp IT_DB_PASSWORD=myapp
+mvn -B verify
+```
+
+Jika `IT_DB_URL` tidak ditetapkan, ujian itu dilangkau dan baki ujian tetap berjalan. Ujian ini hanya
+membaca data; ia tidak memadam atau mengubah rekod.
+
 ## Pangkalan data
 
 - Skema diurus **Flyway** (`src/main/resources/db/migration`), Hibernate `ddl-auto=validate`.

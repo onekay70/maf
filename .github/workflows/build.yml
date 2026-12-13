@@ -7,6 +7,28 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+
+    # PostgreSQL sebenar untuk ujian integrasi Flyway + ddl-auto=validate.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: myapp
+          POSTGRES_USER: myapp
+          POSTGRES_PASSWORD: myapp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U myapp -d myapp"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      IT_DB_URL: jdbc:postgresql://localhost:5432/myapp
+      IT_DB_USER: myapp
+      IT_DB_PASSWORD: myapp
+
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -14,5 +36,14 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - name: Build dan ujian unit
+      - name: Build dan ujian
         run: mvn -B verify
+      - name: Pastikan ujian integrasi benar-benar berjalan
+        run: |
+          f=target/surefire-reports/TEST-com.samara.myapp.PangkalanDataIntegrasiTest.xml
+          test -f "$f"
+          grep -q 'tests="[1-9][0-9]*"' "$f"
+          if grep -q 'skipped="[1-9][0-9]*"' "$f"; then
+            echo "Ujian integrasi dilangkau; IT_DB_URL mungkin tidak ditetapkan." >&2
+            exit 1
+          fi
