@@ -66,3 +66,76 @@ jobs:
             https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
           tar -xzf gitleaks.tar.gz gitleaks
           ./gitleaks dir . --redact --verbose --no-banner
+
+  # Ujian E2E Playwright: ketiga-tiga skrip berjalan pada setiap push dan pull request.
+  # Chrome sudah dipasang pada runner ubuntu-latest, jadi playwright-core guna channel 'chrome'
+  # tanpa muat turun pelayar. Aplikasi dijalankan dengan profil dev, captcha/MFA/emel dimatikan.
+  e2e:
+    runs-on: ubuntu-latest
+    needs: test
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: myapp
+          POSTGRES_USER: myapp
+          POSTGRES_PASSWORD: myapp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U myapp -d myapp"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://localhost:5432/myapp
+      DB_USER: myapp
+      DB_PASSWORD: myapp
+      JWT_SECRET: ujian-ci-rahsia-minimum-32-aksara-123456
+      APP_CAPTCHA_ENABLED: 'false'
+      APP_MFA_ENABLED: 'false'
+      APP_MAIL_ENABLED: 'false'
+      APP_PEMBERSIHAN_ENABLED: 'false'
+      APP_BASE_URL: http://127.0.0.1:8084
+      BASE_URL: http://127.0.0.1:8084
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Bina JAR
+        run: ./mvnw -B -DskipTests package
+      - name: Pasang kebergantungan E2E
+        working-directory: e2e
+        run: npm ci
+      - name: Mulakan aplikasi dan tunggu health
+        run: |
+          nohup java -jar target/myapp-*.jar > app.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS "$BASE_URL/actuator/health" > /dev/null; then
+              echo "Aplikasi UP selepas $i cubaan"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Aplikasi tidak menjadi UP" >&2
+          tail -100 app.log >&2
+          exit 1
+      - name: Ujian asas
+        working-directory: e2e
+        run: node ujian-asas.mjs
+      - name: Ujian ralat
+        working-directory: e2e
+        run: node ujian-ralat.mjs
+      - name: Ujian mobil
+        working-directory: e2e
+        run: node ujian-mobil.mjs
+      - name: Log aplikasi jika gagal
+        if: failure()
+        run: tail -200 app.log
