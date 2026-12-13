@@ -86,6 +86,7 @@ public class PenjanaService {
             "localtimestamp", "only", "placing", "returning", "session_user", "some", "symmetric", "trailing",
             "unique", "using", "variadic", "window", "with");
     private static final Set<String> LAJUR_TERHAD = Set.of("id", "id_daftar", "tarikh_daftar", "id_kemaskini", "tarikh_kemaskini");
+    private static final List<String> LAJUR_AUDIT_WAJIB = List.of("id_daftar", "tarikh_daftar", "id_kemaskini", "tarikh_kemaskini");
     private static final Set<String> CAMEL_TERHAD = Set.of("id", "audit", "auditSnapshot", "idDaftar", "tarikhDaftar",
             "idKemaskini", "tarikhKemaskini");
     private static final Set<String> SLUG_TERHAD = Set.of("pengguna", "peranan", "peranan-pengguna", "modul",
@@ -142,11 +143,21 @@ public class PenjanaService {
             r.add("Label wajib (1-60 aksara; huruf, nombor, ruang dan ( ) / . , - sahaja).");
         }
         String jadual = nz(f.getJadual());
+        Map<String, String> jenisDb = Map.of();
         if (!RE_SNAKE.matcher(jadual).matches()) {
             r.add("Nama jadual mesti huruf kecil/nombor/_ (cth. produk_kategori).");
         } else {
             if (SQL_RESERVED.contains(jadual)) r.add("Nama jadual '" + jadual + "' ialah kata terpelihara SQL.");
-            if (jadualWujud(jadual)) r.add("Jadual '" + jadual + "' sudah wujud dalam pangkalan data.");
+            if (f.isJadualSedia()) {
+                // Baca semula jadual sebenar: pastikan setiap lajur borang wujud dan jenisnya sepadan,
+                // supaya entiti yang dijana lulus ddl-auto=validate.
+                JadualInfo info = importJadual(jadual);
+                r.addAll(info.ralat());
+                jenisDb = info.lajur().stream()
+                        .collect(java.util.stream.Collectors.toMap(LajurForm::getNama, LajurForm::getJenis));
+            } else if (jadualWujud(jadual)) {
+                r.add("Jadual '" + jadual + "' sudah wujud dalam pangkalan data. Tandakan 'Jadual sudah wujud' jika anda mahu guna jadual itu.");
+            }
         }
         if (f.isMenu()) {
             if (!RE_KOD.matcher(nz(f.getKodModul())).matches()) {
@@ -172,6 +183,19 @@ public class PenjanaService {
             if (parseKol(c, r, no) == null) continue;
             if (!nama.add(c.getNama().trim())) r.add("Lajur #" + no + ": nama '" + c.getNama().trim() + "' berulang.");
             if (!camel.add(camel(c.getNama().trim()))) r.add("Lajur #" + no + ": nama Java berulang.");
+        }
+        if (f.isJadualSedia() && !jenisDb.isEmpty()) {
+            for (LajurForm c : ls) {
+                String lajurNama = nz(c.getNama());
+                if (lajurNama.isEmpty()) continue;
+                String db = jenisDb.get(lajurNama);
+                if (db == null) {
+                    r.add("Lajur '" + lajurNama + "' tiada dalam jadual '" + jadual + "'.");
+                } else if (!db.equals(nz(c.getJenis()))) {
+                    r.add("Lajur '" + lajurNama + "': jenis borang " + nz(c.getJenis())
+                            + " tidak sepadan dengan jenis DB " + db + ".");
+                }
+            }
         }
         return r;
     }
@@ -257,6 +281,133 @@ public class PenjanaService {
         return maks + 1;
     }
 
+    // ================================================================= import jadual sedia ada
+    public record JadualInfo(String jadual, List<LajurForm> lajur, List<String> amaran, List<String> ralat) {}
+
+    /** Baca struktur jadual yang sudah wujud. Lajur id dan audit tidak dimasukkan ke borang. */
+    public JadualInfo importJadual(String input) {
+        List<LajurForm> lajur = new ArrayList<>();
+        List<String> amaran = new ArrayList<>();
+        List<String> ralat = new ArrayList<>();
+        String jadual = nz(input).toLowerCase();
+        if (!RE_SNAKE.matcher(jadual).matches()) {
+            ralat.add("Nama jadual mesti huruf kecil/nombor/_ (cth. produk).");
+            return new JadualInfo(jadual, lajur, amaran, ralat);
+        }
+        if (SQL_RESERVED.contains(jadual)) {
+            ralat.add("Nama jadual '" + jadual + "' ialah kata terpelihara SQL.");
+            return new JadualInfo(jadual, lajur, amaran, ralat);
+        }
+        if (!jadualWujud(jadual)) {
+            ralat.add("Jadual '" + jadual + "' tidak dijumpai dalam skema semasa.");
+            return new JadualInfo(jadual, lajur, amaran, ralat);
+        }
+        List<Map<String, Object>> rows = jdbc.queryForList(
+                "SELECT column_name, data_type, character_maximum_length, numeric_precision, numeric_scale, "
+                        + "is_nullable, column_default, is_identity "
+                        + "FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = ? "
+                        + "ORDER BY ordinal_position", jadual);
+        Map<String, Map<String, Object>> ikutNama = new LinkedHashMap<>();
+        for (Map<String, Object> r : rows) ikutNama.put(String.valueOf(r.get("column_name")), r);
+
+        Map<String, Object> idKol = ikutNama.get("id");
+        if (idKol == null) {
+            ralat.add("Jadual '" + jadual + "' tiada lajur 'id'.");
+        } else {
+            String jenisId = String.valueOf(idKol.get("data_type")).toLowerCase();
+            if (!"bigint".equals(jenisId)) {
+                ralat.add("Lajur 'id' mesti BIGINT (dijumpai " + jenisId + ").");
+            }
+            boolean auto = idKol.get("column_default") != null
+                    || "YES".equalsIgnoreCase(String.valueOf(idKol.get("is_identity")));
+            if (!auto) ralat.add("Lajur 'id' mesti identity atau ada nilai lalai (sequence); jika tidak, simpanan akan gagal.");
+        }
+        for (String a : LAJUR_AUDIT_WAJIB) {
+            Map<String, Object> k = ikutNama.get(a);
+            if (k == null) {
+                ralat.add("Jadual tiada lajur audit: " + a + ".");
+                continue;
+            }
+            String dt = String.valueOf(k.get("data_type")).toLowerCase();
+            boolean sah = a.startsWith("tarikh_")
+                    ? "timestamp without time zone".equals(dt)
+                    : "character varying".equals(dt) || "text".equals(dt);
+            if (!sah) ralat.add("Lajur audit '" + a + "' jenis " + dt + " tidak sepadan dengan entiti.");
+        }
+        if (!ralat.isEmpty()) return new JadualInfo(jadual, lajur, amaran, ralat);
+
+        Set<String> unik = new HashSet<>(jdbc.queryForList(
+                "SELECT kcu.column_name FROM information_schema.table_constraints tc "
+                        + "JOIN information_schema.key_column_usage kcu "
+                        + "ON tc.constraint_name = kcu.constraint_name AND tc.table_schema = kcu.table_schema "
+                        + "WHERE tc.table_schema = current_schema() AND tc.table_name = ? "
+                        + "AND tc.constraint_type = 'UNIQUE'",
+                String.class, jadual));
+        List<String> dilangkau = new ArrayList<>();
+        for (Map<String, Object> r : rows) {
+            String nama = String.valueOf(r.get("column_name"));
+            if (LAJUR_TERHAD.contains(nama)) continue;
+            String dt = String.valueOf(r.get("data_type")).toLowerCase();
+            boolean wajib = "NO".equalsIgnoreCase(String.valueOf(r.get("is_nullable")));
+            boolean adaLalai = r.get("column_default") != null;
+            LajurForm l = new LajurForm();
+            l.setNama(nama);
+            l.setLabel(tajuk(nama));
+            l.setWajib(wajib);
+            boolean disokong = true;
+            switch (dt) {
+                case "character varying" -> {
+                    l.setJenis("STRING");
+                    l.setPanjang(nombor(r.get("character_maximum_length"), 255));
+                }
+                case "text" -> l.setJenis("TEXT");
+                case "integer" -> l.setJenis("INTEGER");
+                case "bigint" -> l.setJenis("LONG");
+                case "numeric" -> {
+                    int presisi = Integer.parseInt(nombor(r.get("numeric_precision"), 12));
+                    if (presisi > 38) {
+                        disokong = false;
+                    } else {
+                        l.setJenis("DECIMAL");
+                        l.setPanjang(presisi + "," + nombor(r.get("numeric_scale"), 0));
+                    }
+                }
+                case "boolean" -> {
+                    l.setJenis("BOOLEAN");
+                    l.setWajib(false);
+                }
+                case "date" -> l.setJenis("DATE");
+                case "timestamp without time zone" -> l.setJenis("DATETIME");
+                default -> disokong = false;
+            }
+            if (!disokong) {
+                if (wajib && !adaLalai) {
+                    ralat.add("Lajur '" + nama + "' (" + dt + ") NOT NULL tanpa nilai lalai; tiada cara untuk mengisi nilai itu.");
+                } else {
+                    dilangkau.add(nama + " (" + dt + ")");
+                }
+                continue;
+            }
+            if (unik.contains(nama) && !"BOOLEAN".equals(l.getJenis()) && !"TEXT".equals(l.getJenis())) {
+                l.setUnik(true);
+            }
+            lajur.add(l);
+        }
+        int bil = 0;
+        for (LajurForm l : lajur) {
+            l.setPapar(bil < 6);
+            l.setCari(bil < 3 && ("STRING".equals(l.getJenis()) || "TEXT".equals(l.getJenis())));
+            bil++;
+        }
+        if (!dilangkau.isEmpty()) amaran.add("Lajur tidak disokong dilangkau: " + String.join(", ", dilangkau) + ".");
+        if (lajur.isEmpty()) ralat.add("Tiada lajur yang boleh digunakan.");
+        return new JadualInfo(jadual, lajur, amaran, ralat);
+    }
+
+    private static String nombor(Object nilai, int lalai) {
+        return nilai instanceof Number n ? String.valueOf(n.intValue()) : String.valueOf(lalai);
+    }
+
     // ================================================================= jana
     /** Andaian: sahkan(f) telah lulus (tiada ralat). */
     public List<GenFail> jana(GenForm f) {
@@ -287,6 +438,9 @@ public class PenjanaService {
         t.put("TABLE", f.getJadual().trim());
         t.put("MIGRASI", fMig);
         t.put("API_NOTE", f.isApi() ? ", ApiController" : "");
+        t.put("MIGRASI_NOTE", f.isJadualSedia()
+                ? "Jadual `" + f.getJadual().trim() + "` sudah wujud; tiada CREATE TABLE dijana."
+                : "Jadual dicipta oleh migrasi ini.");
 
         t.put("ENTITY_FIELDS", entityFields(ks));
         t.put("ENTITY_ACCESSORS", accessors(ks));
@@ -321,9 +475,15 @@ public class PenjanaService {
         out.add(new GenFail(javaDir + e + "Controller.java", isi("controller.java.tpl", t)));
         if (f.isApi()) out.add(new GenFail(javaDir + e + "ApiController.java", isi("api.java.tpl", t)));
         out.add(new GenFail(javaDir + "README-penjana.md", isi("readme.md.tpl", t)));
+        out.add(new GenFail("src/test/java/com/samara/myapp/modul/" + pkg + "/" + e + "ControllerTest.java", isi("test.java.tpl", t)));
         out.add(new GenFail("src/main/resources/templates/modul/" + pkg + "/list.html", isi("list.html.tpl", t)));
         out.add(new GenFail("src/main/resources/templates/modul/" + pkg + "/form.html", isi("form.html.tpl", t)));
-        out.add(new GenFail("src/main/resources/db/migration/" + fMig, isi("migration.sql.tpl", t)));
+        if (!f.isJadualSedia()) {
+            out.add(new GenFail("src/main/resources/db/migration/" + fMig, isi("migration.sql.tpl", t)));
+        } else if (f.isMenu()) {
+            // Jadual sudah wujud: migrasi hanya menambah menu dan capaian.
+            out.add(new GenFail("src/main/resources/db/migration/" + fMig, isi("migration_sedia.sql.tpl", t)));
+        }
         return out;
     }
 
@@ -335,7 +495,9 @@ public class PenjanaService {
             throw new UncheckedIOException(ex);
         }
         for (Map.Entry<String, String> en : t.entrySet()) s = s.replace("@@" + en.getKey() + "@@", en.getValue());
-        return s;
+        // Buang BOM dan normalkan hujung baris supaya javac menerima fail yang dijana.
+        if (!s.isEmpty() && s.charAt(0) == '\uFEFF') s = s.substring(1);
+        return s.replace("\r\n", "\n");
     }
 
     // ----------------------------------------------------------------- serpihan kod

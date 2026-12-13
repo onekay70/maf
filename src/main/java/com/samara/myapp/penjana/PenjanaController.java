@@ -75,6 +75,13 @@ public class PenjanaController {
         return new ImportRes(h.jadual(), entiti, h.lajur(), h.amaran(), h.ralat());
     }
 
+    @PostMapping("/import-jadual")
+    @ResponseBody
+    public PenjanaService.JadualInfo importJadual(@RequestParam String jadual, Authentication auth, HttpSession session) {
+        wajibAdmin(auth, session);
+        return svc.importJadual(jadual);
+    }
+
     @PostMapping("/pratonton")
     @ResponseBody
     public PratontonRes pratonton(@ModelAttribute GenForm form, Authentication auth, HttpSession session) {

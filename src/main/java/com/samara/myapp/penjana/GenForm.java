@@ -14,6 +14,7 @@ public class GenForm {
     private Integer susunan = 99;
     private boolean api = true;
     private boolean menu = true;
+    private boolean jadualSedia;
     private Integer versi;
     private List<LajurForm> lajur = new ArrayList<>();
 
@@ -35,6 +36,8 @@ public class GenForm {
     public void setApi(boolean v) { this.api = v; }
     public boolean isMenu() { return menu; }
     public void setMenu(boolean v) { this.menu = v; }
+    public boolean isJadualSedia() { return jadualSedia; }
+    public void setJadualSedia(boolean v) { this.jadualSedia = v; }
     public Integer getVersi() { return versi; }
     public void setVersi(Integer v) { this.versi = v; }
     public List<LajurForm> getLajur() { return lajur; }

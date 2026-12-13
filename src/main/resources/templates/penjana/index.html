@@ -7,9 +7,9 @@
 
   <div class="alert alert-info small">
     <i class="bi bi-info-circle"></i>
-    Tentukan struktur jadual (isi borang <em>atau</em> tampal <code>CREATE TABLE</code>), kemudian jana kod permulaan:
-    Entity, Repository, Service, Form, Controller (+ API Swagger), templat senarai/borang dan migrasi Flyway (+ menu).
-    Kod yang dijana ialah <strong>titik permulaan</strong> untuk anda sunting sendiri.
+    Tentukan struktur jadual (isi borang, tampal <code>CREATE TABLE</code>, <em>atau</em> import jadual sedia ada),
+    kemudian jana kod permulaan: Entity, Repository, Service, Form, Controller (+ API Swagger), templat senarai/borang,
+    ujian asap dan migrasi Flyway (+ menu). Kod yang dijana ialah <strong>titik permulaan</strong> untuk anda sunting sendiri.
   </div>
   <div class="alert alert-warning small" th:if="${tulisDimatikan}">
     <i class="bi bi-shield-lock"></i> Penulisan terus ke projek <strong>dimatikan</strong> (selamat untuk production).
@@ -85,6 +85,11 @@
               <input type="hidden" name="_menu" value="on">
               <label class="form-check-label" for="menu">Cipta menu + capaian ADMIN</label>
             </div>
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="jadualSedia" name="jadualSedia" th:checked="${form.jadualSedia}">
+              <input type="hidden" name="_jadualSedia" value="on">
+              <label class="form-check-label" for="jadualSedia">Jadual sudah wujud <small class="text-muted">(jangan jana CREATE TABLE)</small></label>
+            </div>
           </div>
         </div>
       </div>
@@ -104,6 +109,25 @@
             <small class="text-secondary" id="importMesej"></small>
           </div>
           <div class="form-text">Jenis disokong: varchar, text, int, bigint, numeric, boolean, date, timestamp. Kekangan/FK dilangkau.</div>
+        </details>
+
+        <details class="mb-3">
+          <summary class="mb-2">Import daripada jadual sedia ada (database)</summary>
+          <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+              <label class="form-label" for="jadualDb">Nama jadual</label>
+              <input id="jadualDb" type="text" class="form-control form-control-sm font-monospace" placeholder="cth: produk">
+            </div>
+            <div class="col-auto">
+              <button type="button" id="btnImportJadual" class="btn btn-outline-primary btn-sm"><i class="bi bi-database-down"></i> Import ke borang</button>
+            </div>
+            <div class="col-md-6"><small id="importJadualMesej" class="text-secondary"></small></div>
+          </div>
+          <div class="form-text">
+            Lajur <code>id</code> dan audit tidak dimasukkan. Jadual mesti ada <code>id BIGINT</code> dan lajur audit
+            (<code>id_daftar</code>, <code>tarikh_daftar</code>, <code>id_kemaskini</code>, <code>tarikh_kemaskini</code>).
+            Tandakan <em>Jadual sudah wujud</em> supaya tiada <code>CREATE TABLE</code> dijana.
+          </div>
         </details>
 
         <div class="table-responsive">
@@ -169,6 +193,7 @@
 
   <span id="urlPratonton" class="d-none" th:attr="data-url=@{/admin/penjana/pratonton}"></span>
   <span id="urlImport" class="d-none" th:attr="data-url=@{/admin/penjana/import}"></span>
+  <span id="urlImportJadual" class="d-none" th:attr="data-url=@{/admin/penjana/import-jadual}"></span>
   <span id="urlZip" class="d-none" th:attr="data-url=@{/admin/penjana/zip}"></span>
   <span id="urlJana" class="d-none" th:attr="data-url=@{/admin/penjana/jana}"></span>
 
@@ -238,10 +263,35 @@
               var j = document.getElementById('jadual'); if (!j.value) j.value = d.jadual;
               var e = document.getElementById('entiti'); if (!e.value) { e.value = d.entiti; e.dispatchEvent(new Event('blur')); }
             }
+            document.getElementById('jadualSedia').checked = false;
             m.className = 'text-success';
             m.textContent = d.lajur.length + ' lajur diimport.' + (d.amaran.length ? ' ' + d.amaran.join(' ') : '');
           })
           .catch(function () { alert('Gagal mengimport DDL.'); });
+      });
+
+      // import jadual sedia ada daripada database
+      document.getElementById('btnImportJadual').addEventListener('click', function () {
+        var jad = document.getElementById('jadualDb').value.trim();
+        var m = document.getElementById('importJadualMesej');
+        if (!jad) { m.className = 'text-danger'; m.textContent = 'Masukkan nama jadual.'; return; }
+        var p = new URLSearchParams();
+        p.append('jadual', jad);
+        if (csrf) p.append('_csrf', csrf.value);
+        fetch(document.getElementById('urlImportJadual').dataset.url, { method: 'POST', body: p, credentials: 'same-origin' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d.ralat && d.ralat.length) { m.className = 'text-danger'; m.textContent = d.ralat.join(' | '); return; }
+            body.innerHTML = ''; idx = 0;
+            d.lajur.forEach(function (l) { tambah(l); });
+            document.getElementById('jadual').value = d.jadual;
+            var e = document.getElementById('entiti');
+            if (!e.value) { e.value = d.entiti; e.dispatchEvent(new Event('blur')); }
+            document.getElementById('jadualSedia').checked = true;
+            m.className = 'text-success';
+            m.textContent = d.lajur.length + ' lajur diimport.' + (d.amaran.length ? ' ' + d.amaran.join(' ') : '');
+          })
+          .catch(function () { alert('Gagal mengimport jadual.'); });
       });
 
       function data() { reindex(); return new URLSearchParams(new FormData(form)); }

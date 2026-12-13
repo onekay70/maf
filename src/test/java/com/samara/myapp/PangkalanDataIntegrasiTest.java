@@ -1,5 +1,8 @@
 package com.samara.myapp;
 
+import com.samara.myapp.penjana.GenForm;
+import com.samara.myapp.penjana.LajurForm;
+import com.samara.myapp.penjana.PenjanaService;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.MigrationInfo;
 import org.flywaydb.core.api.MigrationState;
@@ -47,6 +50,7 @@ class PangkalanDataIntegrasiTest {
 
     @Autowired Flyway flyway;
     @Autowired JdbcTemplate jdbc;
+    @Autowired PenjanaService penjana;
 
     @Value("${spring.jpa.hibernate.ddl-auto}")
     String ddlAuto;
@@ -76,6 +80,53 @@ class PangkalanDataIntegrasiTest {
         Integer pentadbir = jdbc.queryForObject(
                 "select count(*) from pengguna where no_pengenalan = 'admin'", Integer.class);
         assertEquals(1, pentadbir, "akaun admin daripada migrasi tidak dijumpai");
+    }
+
+    @Test
+    void penjanaMembacaJadualSediaAda() {
+        PenjanaService.JadualInfo hasil = penjana.importJadual("pengguna");
+        assertTrue(hasil.ralat().isEmpty(), String.join("; ", hasil.ralat()));
+        assertTrue(hasil.lajur().stream().anyMatch(l -> "no_pengenalan".equals(l.getNama())),
+                "lajur no_pengenalan tidak diimport");
+        assertTrue(hasil.lajur().stream().noneMatch(l -> "id".equals(l.getNama())),
+                "lajur id tidak sepatutnya dimasukkan ke borang");
+        assertTrue(hasil.lajur().stream().noneMatch(l -> "id_daftar".equals(l.getNama())),
+                "lajur audit tidak sepatutnya dimasukkan ke borang");
+    }
+
+    @Test
+    void penjanaMenolakLajurAtauJenisYangTidakSepadanDenganJadual() {
+        GenForm f = new GenForm();
+        f.setEntiti("PenggunaUji");
+        f.setLabel("Pengguna Uji");
+        f.setJadual("pengguna");
+        f.setJadualSedia(true);
+        f.setMenu(false);
+        f.setVersi(99);
+
+        LajurForm nama = new LajurForm();
+        nama.setNama("no_pengenalan");
+        nama.setLabel("No Pengenalan");
+        nama.setJenis("STRING");
+        nama.setPanjang("50");
+
+        LajurForm tiada = new LajurForm();
+        tiada.setNama("tidak_ada");
+        tiada.setLabel("Tidak Ada");
+        tiada.setJenis("STRING");
+
+        LajurForm salahJenis = new LajurForm();
+        salahJenis.setNama("emel");
+        salahJenis.setLabel("Emel");
+        salahJenis.setJenis("INTEGER");
+
+        f.setLajur(java.util.List.of(nama, tiada, salahJenis));
+        var ralat = penjana.sahkan(f);
+
+        assertTrue(ralat.stream().anyMatch(r -> r.contains("tidak_ada") && r.contains("tiada dalam jadual")),
+                "lajur yang tiada dalam DB sepatutnya ditolak: " + ralat);
+        assertTrue(ralat.stream().anyMatch(r -> r.contains("emel") && r.contains("tidak sepadan")),
+                "jenis lajur yang berbeza sepatutnya ditolak: " + ralat);
     }
 
     private int kira(String jadual) {
