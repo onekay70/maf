@@ -56,6 +56,25 @@ SESSION_COOKIE_SECURE=true   # wajib bila guna HTTPS
   dan tetapkan `FORWARD_HEADERS_STRATEGY=framework`.
 - Ujian integrasi tidak dijalankan semasa bina imej (`-DskipTests`). Jalankan `mvn -B verify` dahulu.
 
+## Docker Compose (produksi)
+
+`docker-compose.prod.yml` menjalankan servis `app` (dibina dari `Dockerfile`) bersama PostgreSQL 17.
+
+```bash
+cp env.contoh .env      # kemudian isi nilai sebenar
+# JWT_SECRET boleh dijana dengan: openssl rand -base64 48
+docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml logs -f app
+```
+
+- Dua volum kekal: `pgdata-prod` untuk data PostgreSQL dan `uploads-prod` untuk gambar (`/app/uploads`).
+- PostgreSQL tiada port terbuka. Aplikasi menyambung melalui nama servis `postgres` dalam rangkaian compose.
+- Aplikasi hanya bermula selepas PostgreSQL lulus health check (`pg_isready`).
+- Compose berhenti dengan mesej jelas jika `POSTGRES_PASSWORD` atau `JWT_SECRET` kosong dalam `.env`.
+- Hentikan dengan `docker compose -f docker-compose.prod.yml down`. Volum kekal, jadi data selamat.
+  Tambah `-v` hanya bila data memang mahu dibuang.
+- Untuk pembangunan, kekalkan `docker-compose.yml` (PostgreSQL + Mailpit). Jangan campur kedua-dua fail.
+
 ## Akaun demo
 
 - `admin` / `admin123` (peranan ADMIN, nampak semua menu)

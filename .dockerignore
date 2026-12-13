@@ -13,6 +13,8 @@ uploads/
 *.log
 run-local.*
 docker-compose.yml
+docker-compose.prod.yml
+env.contoh
 Dockerfile
 .dockerignore
 PANDUAN-*.md

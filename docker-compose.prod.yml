@@ -1,0 +1,76 @@
+# ============================================================
+#  Docker Compose PRODUKSI: aplikasi + PostgreSQL dalam satu rangkaian.
+#  Untuk pembangunan guna docker-compose.yml (PostgreSQL + Mailpit).
+#
+#  Sedia:  cp .env.contoh .env   lalu isi nilai sebenar.
+#  Jalan:  docker compose -f docker-compose.prod.yml up -d --build
+#  Log:    docker compose -f docker-compose.prod.yml logs -f app
+#  Henti:  docker compose -f docker-compose.prod.yml down
+#
+#  Nilai ${...} diambil dari fail .env dalam folder ini.
+#  Tanda ":?" bermakna compose berhenti jika nilai itu kosong.
+# ============================================================
+services:
+  postgres:
+    image: postgres:17
+    container_name: myapp-prod-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-myapp}
+      POSTGRES_USER: ${POSTGRES_USER:-myapp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD mesti ditetapkan dalam .env}
+    volumes:
+      - pgdata-prod:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    # Tiada "ports": pangkalan data hanya boleh dicapai dalam rangkaian compose.
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${APP_IMAGE:-myapp:0.0.4}
+    container_name: myapp-prod-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-myapp}
+      DB_USER: ${POSTGRES_USER:-myapp}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD mesti ditetapkan dalam .env}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET mesti ditetapkan dalam .env (minimum 32 aksara)}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8084}
+      APP_UPLOAD_DIR: /app/uploads
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
+      FORWARD_HEADERS_STRATEGY: ${FORWARD_HEADERS_STRATEGY:-none}
+      APP_MAIL_ENABLED: ${APP_MAIL_ENABLED:-true}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-MyApp <no-reply@example.com>}
+      CAPTCHA_SITE_KEY: ${CAPTCHA_SITE_KEY:-1x00000000000000000000AA}
+      CAPTCHA_SECRET: ${CAPTCHA_SECRET:-1x0000000000000000000000000000000AA}
+      AUDIT_RETENTION_DAYS: ${AUDIT_RETENTION_DAYS:-0}
+    ports:
+      - "${APP_PORT:-8084}:8084"
+    volumes:
+      - uploads-prod:/app/uploads
+    # HEALTHCHECK dalam Dockerfile memanggil /actuator/health.
+    # Compose menunggu "healthy" sebelum melaporkan servis sedia.
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8084/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+
+volumes:
+  pgdata-prod:      # data PostgreSQL; jangan buang atau data hilang
+  uploads-prod:     # gambar muat naik (/app/uploads)
