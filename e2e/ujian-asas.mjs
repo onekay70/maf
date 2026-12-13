@@ -1,0 +1,79 @@
+// Ujian hujung-ke-hujung dengan pelayar Chrome sebenar (Playwright).
+// Aplikasi mesti sudah berjalan dengan captcha dan MFA dimatikan:
+//   APP_CAPTCHA_ENABLED=false APP_MFA_ENABLED=false
+// Jalankan: BASE_URL=http://127.0.0.1:8087 node ujian-asas.mjs
+import { chromium } from 'playwright-core';
+import assert from 'node:assert/strict';
+
+const BASE = (process.env.BASE_URL || 'http://127.0.0.1:8087').replace(/\/$/, '');
+const LALUAN_LAMA = process.env.E2E_ADMIN_LALUAN || 'admin123';
+const LALUAN_BAHARU = process.env.E2E_ADMIN_LALUAN_BAHARU || 'E2eKataLaluan#2026';
+
+let lulus = 0;
+function ok(nama) {
+  lulus++;
+  console.log(`LULUS  ${nama}`);
+}
+
+async function main() {
+  const browser = await chromium.launch(
+    process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }
+  );
+  const page = await browser.newPage();
+  page.setDefaultTimeout(15000);
+
+  try {
+    // 1. Halaman log masuk.
+    await page.goto(`${BASE}/login`);
+    await page.getByRole('heading', { name: 'Log Masuk' }).waitFor();
+    assert.equal(await page.locator('input[name="username"]').count(), 1);
+    assert.equal(await page.locator('input[name="password"]').count(), 1);
+    ok('halaman log masuk dipaparkan');
+
+    // 2. Kata laluan salah ditolak.
+    await page.fill('input[name="username"]', 'admin');
+    await page.fill('input[name="password"]', 'salah-sekali');
+    await page.locator('form[action$="/login"] button[type="submit"]').click();
+    await page.waitForURL(/\/login\?error/);
+    await page.locator('.alert-danger').first().waitFor();
+    ok('kata laluan salah ditolak');
+
+    // 3. Log masuk betul, kemudian diarahkan ke tukar kata laluan (akaun demo).
+    await page.goto(`${BASE}/login`);
+    await page.fill('input[name="username"]', 'admin');
+    await page.fill('input[name="password"]', LALUAN_LAMA);
+    await page.locator('form[action$="/login"] button[type="submit"]').click();
+    await page.waitForURL(/\/wajib-tukar-kata-laluan/);
+    ok('akaun demo diarahkan tukar kata laluan');
+
+    // 4. Tukar kata laluan.
+    await page.fill('input[name="kataLaluanSemasa"]', LALUAN_LAMA);
+    await page.fill('input[name="kataLaluanBaharu"]', LALUAN_BAHARU);
+    await page.fill('input[name="sahihKataLaluanBaharu"]', LALUAN_BAHARU);
+    await page.locator('form[action$="/wajib-tukar-kata-laluan"] button[type="submit"]').click();
+    await page.waitForURL(/\/dashboard/);
+    await page.locator('.app-sidebar').waitFor();
+    ok('kata laluan ditukar dan dashboard dibuka');
+
+    // 5. Pengguna yang ditanda tidak boleh kembali ke borang tukar kata laluan.
+    await page.goto(`${BASE}/wajib-tukar-kata-laluan`);
+    await page.waitForURL(/\/dashboard/);
+    ok('penanda tukar kata laluan dibersihkan');
+
+    // 6. Health check.
+    const res = await page.request.get(`${BASE}/actuator/health`);
+    assert.equal(res.status(), 200);
+    const body = await res.json();
+    assert.equal(body.status, 'UP');
+    ok('/actuator/health melaporkan UP');
+
+    console.log(`\n${lulus} pemeriksaan lulus.`);
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch((e) => {
+  console.error('\nGAGAL:', e.message);
+  process.exit(1);
+});

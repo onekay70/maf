@@ -71,6 +71,10 @@ Thumbs.db
 desktop.ini
 *~
 
+# ===== Ujian E2E =====
+e2e/node_modules/
+e2e/rekod/
+
 # ===== Lain-lain =====
 *.swp
 *.swo

@@ -1,0 +1,13 @@
+{
+  "name": "myapp-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Ujian hujung-ke-hujung pelayar untuk MyApp",
+  "scripts": {
+    "ujian": "node ujian-asas.mjs",
+    "ujian-ralat": "node ujian-ralat.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.58.0"
+  }
+}
