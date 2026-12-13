@@ -37,7 +37,7 @@ jobs:
           java-version: '21'
           cache: maven
       - name: Build dan ujian
-        run: mvn -B verify
+        run: ./mvnw -B verify
       - name: Pastikan ujian integrasi benar-benar berjalan
         run: |
           f=target/surefire-reports/TEST-com.samara.myapp.PangkalanDataIntegrasiTest.xml

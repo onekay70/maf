@@ -19,8 +19,42 @@ mvn spring-boot:run
 - Emel (Mailpit): http://localhost:8025 ← OTP, aktivasi, reset dan pengesahan emel kelihatan di sini
 - Swagger UI: http://localhost:8084/swagger-ui.html (log masuk sebagai ADMIN dahulu)
 
+Maven tidak dipasang? Guna `./mvnw` (macOS/Linux) atau `mvnw.cmd` (Windows). Versi Maven dikunci
+dalam `.mvn/wrapper/maven-wrapper.properties`, jadi build sama pada semua mesin dan pada CI.
+
 Profil `dev` (`application-dev.yml`) mematikan cache Thymeleaf, menghantar e-mel ke Mailpit dan
 mencetak OTP ke log (`app.mail.dev-log=true`). **Jangan** guna profil itu di production.
+
+## Docker (produksi)
+
+`Dockerfile` membina JAR dalam peringkat Maven, kemudian menyalinnya ke imej JRE Alpine yang kecil.
+Imej berjalan sebagai pengguna bukan root dengan profil `prod` dan pendedahan port `8084`.
+
+```bash
+docker build -t myapp:0.0.4 .
+docker run --rm -p 8084:8084 --env-file .env -v myapp-uploads:/app/uploads myapp:0.0.4
+```
+
+Isi `.env` (jangan commit) dengan nilai sebenar:
+
+```
+DB_URL=jdbc:postgresql://host-db:5432/myapp
+DB_USER=myapp
+DB_PASSWORD=...
+JWT_SECRET=...            # minimum 32 aksara rawak
+APP_BASE_URL=https://domain-anda
+MAIL_HOST=smtp.gmail.com MAIL_PORT=587 MAIL_USER=... MAIL_PASSWORD=... MAIL_FROM=...
+CAPTCHA_SITE_KEY=... CAPTCHA_SECRET=...
+SESSION_COOKIE_SECURE=true   # wajib bila guna HTTPS
+```
+
+- Imej menjalankan profil `prod`: akaun demo berkata laluan lalai menghalang permulaan (`ProdAkaunGuard`),
+  dan penjana CRUD serta Swagger dimatikan.
+- Gambar muat naik disimpan dalam volum `/app/uploads` (`APP_UPLOAD_DIR`). Tanpa volum, gambar hilang
+  bila kontena dibuang.
+- `HEALTHCHECK` memanggil `/actuator/health`. Sambungkan proksi (Nginx/Cloudflare) ke port `8084`
+  dan tetapkan `FORWARD_HEADERS_STRATEGY=framework`.
+- Ujian integrasi tidak dijalankan semasa bina imej (`-DskipTests`). Jalankan `mvn -B verify` dahulu.
 
 ## Akaun demo
 

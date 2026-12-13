@@ -1,0 +1,21 @@
+# Konteks bina Docker: hanya pom.xml, src/ dan fail yang perlu sahaja dihantar.
+target/
+build/
+.git/
+.github/
+.gitignore
+.gitattributes
+.vscode/
+.metadata/
+.mvn/
+e2e/
+uploads/
+*.log
+run-local.*
+docker-compose.yml
+Dockerfile
+.dockerignore
+PANDUAN-*.md
+CHANGELOG*.md
+betulkan-bom.bat
+rename-pakej.bat

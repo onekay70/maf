@@ -62,6 +62,8 @@ springdoc:
 
 app:
   base-url: ${APP_BASE_URL:http://localhost:8084}
+  # Folder gambar muat naik. Dalam Docker tetapkan APP_UPLOAD_DIR=/app/uploads.
+  upload-dir: ${APP_UPLOAD_DIR:./uploads}
   mail:
     enabled: true
     from: ${MAIL_FROM:MyApp <samara.webapps@gmail.com>}
