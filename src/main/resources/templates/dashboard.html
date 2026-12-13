@@ -2,7 +2,7 @@
 <html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
 <head><title>Laman Utama</title></head>
 <body>
-<section>
+<section th:with="adaMenu=${menu != null and !#lists.isEmpty(menu.?[hasChildren()])}">
   <style>
     .portal-tile { transition: transform .15s ease, box-shadow .15s ease; }
     .portal-tile:hover { transform: translateY(-3px); box-shadow: var(--bs-box-shadow); }
@@ -113,8 +113,8 @@
         </div>
       </div>
 
-      <!-- Direktori modul -->
-      <div class="card">
+      <!-- Direktori modul (disembunyikan jika tiada kumpulan berisi) -->
+      <div class="card" th:if="${adaMenu}">
         <div class="card-header d-flex flex-wrap align-items-center gap-2">
           <h3 class="card-title mb-0 me-auto">Direktori Modul</h3>
           <div class="input-group input-group-sm" style="max-width: 16rem;">
@@ -197,6 +197,7 @@
     </div>
   </div>
 
+  <th:block th:if="${adaMenu}">
   <script>
     const box = document.getElementById('portalSearch');
     box.addEventListener('input', () => {
@@ -213,6 +214,7 @@
       document.getElementById('portalEmpty').classList.toggle('d-none', shown > 0);
     });
   </script>
+  </th:block>
 
   <th:block th:if="${isAdmin}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
