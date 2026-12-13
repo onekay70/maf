@@ -98,7 +98,7 @@
               <div class="dropdown-divider"></div>
               <form th:action="@{/logout}" method="post" class="m-0">
                 <button class="dropdown-item py-2 text-danger" type="submit">
-                  <i class="bi bi-box-arrow-right me-2"></i>Logout
+                  <i class="bi bi-box-arrow-right me-2"></i>Log Keluar
                 </button>
               </form>
             </div>
@@ -146,6 +146,8 @@
   </footer>
 </div>
 
+<div th:replace="~{fragments/common :: padamModal}"></div>
+
 <!-- Modal Profil Saya -->
 <div class="modal fade" id="modalProfil" tabindex="-1" aria-label="Profil Saya" aria-hidden="true">
   <div class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered" id="modalProfilDialog">
@@ -169,6 +171,48 @@
       document.querySelectorAll('.dropdown-toggle.show').forEach(function (t) {
         bootstrap.Dropdown.getOrCreateInstance(t).hide();
       });
+    });
+  })();
+</script>
+<script>
+  (function () {
+    var modalEl = document.getElementById('modalPadam');
+    if (!modalEl || !window.bootstrap) return;
+    var modal = new bootstrap.Modal(modalEl);
+    var tajuk = document.getElementById('modalPadamTajuk');
+    var teks = document.getElementById('modalPadamTeks');
+    var butiran = document.getElementById('modalPadamButiran');
+    var sahkan = document.getElementById('modalPadamSahkan');
+    var bentukTindakan = null;
+    var namaRekod = function (form) {
+      var baris = form.closest('tr');
+      if (baris) {
+        var sel = baris.querySelectorAll('td');
+        for (var i = 0; i < sel.length; i++) {
+          var t = sel[i].textContent.trim();
+          if (t && !sel[i].querySelector('form,button,a.btn')) { return t; }
+        }
+      }
+      return '';
+    };
+    document.addEventListener('submit', function (e) {
+      var form = e.target;
+      var nyata = form.classList.contains('form-padam') || form.querySelector('[data-sahkan]');
+      if (!nyata) return;
+      e.preventDefault();
+      bentukTindakan = form;
+      var kustom = form.dataset;
+      tajuk.textContent = kustom.tajukSahkan || 'Sahkan tindakan';
+      teks.textContent = kustom.teksSahkan || 'Padam rekod ini? Tindakan ini tidak boleh dibatalkan.';
+      var det = kustom.butiranSahkan || namaRekod(form);
+      butiran.textContent = det ? det : '';
+      sahkan.textContent = kustom.butangSahkan || 'Padam';
+      sahkan.className = 'btn ' + (kustom.warnaSahkan || 'btn-danger');
+      modal.show();
+    });
+    sahkan.addEventListener('click', function () {
+      modal.hide();
+      if (bentukTindakan) bentukTindakan.submit();
     });
   })();
 </script>

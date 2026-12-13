@@ -1,40 +1,43 @@
 <!DOCTYPE html>
 <html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
-<head><title th:text="${form.id == null} ? 'Tambah Pengguna' : 'Edit Pengguna'">Borang</title></head>
+<head><title th:text="${form.id == null} ? 'Tambah Pengguna' : 'Kemaskini Pengguna'">Borang</title></head>
 <body>
 <section>
-  <div th:replace="~{fragments/page :: header(${form.id == null ? 'Tambah Pengguna' : 'Edit Pengguna'}, 'Pengguna')}"></div>
+  <div th:replace="~{fragments/page :: header(${form.id == null ? 'Tambah Pengguna' : 'Kemaskini Pengguna'}, 'Pengguna')}"></div>
   <div class="card">
     <form th:action="@{${base}}" th:object="${form}" method="post" novalidate>
       <div class="card-body">
+        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+          <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Ralat</div>
+        </div>
         <input type="hidden" th:field="*{id}">
         <div class="mb-3">
-          <label class="form-label">No. Pengenalan / ID</label>
-          <input type="text" th:field="*{noPengenalan}" class="form-control" th:errorclass="is-invalid">
+          <label class="form-label" for="noPengenalan">No. Pengenalan / ID</label>
+          <input type="text" th:field="*{noPengenalan}" inputmode="numeric" class="form-control" th:errorclass="is-invalid">
           <div class="invalid-feedback" th:errors="*{noPengenalan}"></div>
         </div>
         <div class="mb-3">
-          <label class="form-label">Emel</label>
-          <input type="text" th:field="*{emel}" class="form-control" th:errorclass="is-invalid">
+          <label class="form-label" for="emel">Emel</label>
+          <input type="email" th:field="*{emel}" class="form-control" th:errorclass="is-invalid">
           <div class="invalid-feedback" th:errors="*{emel}"></div>
         </div>
         <div class="mb-3">
-          <label class="form-label">Nama</label>
+          <label class="form-label" for="nama">Nama</label>
           <input type="text" th:field="*{nama}" class="form-control" th:errorclass="is-invalid">
           <div class="invalid-feedback" th:errors="*{nama}"></div>
         </div>
         <div class="mb-3">
-          <label class="form-label">No. Telefon</label>
-          <input type="text" th:field="*{noTelefon}" class="form-control" th:errorclass="is-invalid">
+          <label class="form-label" for="noTelefon">No. Telefon</label>
+          <input type="tel" inputmode="tel" th:field="*{noTelefon}" class="form-control" th:errorclass="is-invalid">
           <div class="invalid-feedback" th:errors="*{noTelefon}"></div>
         </div>
         <div class="mb-3">
-          <label class="form-label">Kata Laluan <small class="text-muted">(kosongkan jika tidak mahu tukar)</small></label>
+          <label class="form-label" for="kataLaluan">Kata Laluan <small class="text-muted">(kosongkan jika tidak mahu tukar)</small></label>
           <input type="password" th:field="*{kataLaluan}" class="form-control" th:errorclass="is-invalid" autocomplete="new-password">
           <div class="invalid-feedback" th:errors="*{kataLaluan}"></div>
         </div>
         <div class="mb-3">
-          <label class="form-label">Peranan <small class="text-muted">(boleh pilih lebih daripada satu)</small></label>
+          <label class="form-label" for="idPeranan">Peranan <small class="text-muted">(boleh pilih lebih daripada satu)</small></label>
           <div class="border rounded-3 p-3" th:classappend="${#fields.hasErrors('idPeranan')} ? 'border-danger'">
             <div class="form-check" th:each="r : ${perananList}">
               <input type="checkbox" class="form-check-input" th:field="*{idPeranan}" th:value="${r.id}">

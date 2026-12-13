@@ -20,12 +20,12 @@
             <form th:action="@{/reset-kata-laluan}" th:object="${form}" method="post" novalidate>
               <input type="hidden" th:field="*{token}">
           <div class="mb-3">
-                <label class="form-label">Kata Laluan Baharu (min. 8 aksara)</label>
+                <label class="form-label" for="kataLaluan">Kata Laluan Baharu (min. 8 aksara)</label>
                 <input type="password" th:field="*{kataLaluan}" class="form-control" th:errorclass="is-invalid" placeholder="" autocomplete="new-password">
                 <div class="invalid-feedback" th:errors="*{kataLaluan}"></div>
               </div>
           <div class="mb-3">
-                <label class="form-label">Sahkan Kata Laluan</label>
+                <label class="form-label" for="sahkanKataLaluan">Sahkan Kata Laluan</label>
                 <input type="password" th:field="*{sahkanKataLaluan}" class="form-control" th:errorclass="is-invalid" placeholder="" autocomplete="new-password">
                 <div class="invalid-feedback" th:errors="*{sahkanKataLaluan}"></div>
               </div>

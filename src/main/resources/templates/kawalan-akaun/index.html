@@ -31,13 +31,19 @@
             </td>
             <td class="text-nowrap text-end">
               <form th:action="@{${base} + '/' + ${p.id} + '/buka-kunci'}" method="post" class="d-inline"
-                    th:if="${k != null}" onsubmit="return confirm('Buka kunci akaun ini?')">
+                    data-sahkan data-tajuk-sahkan="Buka kunci akaun" data-teks-sahkan="Buka kunci akaun ini?"
+                    data-butiran-sahkan="" th:attr="data-butiran-sahkan=${p.nama + ' (' + p.noPengenalan + ')'}"
+                    data-butang-sahkan="Buka kunci" data-warna-sahkan="btn-warning"
+                    th:if="${k != null}">
                 <button type="submit" class="btn btn-sm btn-outline-warning" title="Buka kunci" aria-label="Buka kunci">
                   <i class="bi bi-unlock"></i>
                 </button>
               </form>
               <form th:action="@{${base} + '/' + ${p.id} + '/nyahaktif'}" method="post" class="d-inline"
-                    th:if="${p.aktif}" onsubmit="return confirm('Nyahaktifkan akaun ini?')">
+                    data-sahkan data-tajuk-sahkan="Nyahaktifkan akaun" data-teks-sahkan="Nyahaktifkan akaun ini?"
+                    data-butiran-sahkan="" th:attr="data-butiran-sahkan=${p.nama + ' (' + p.noPengenalan + ')'}"
+                    data-butang-sahkan="Nyahaktifkan" data-warna-sahkan="btn-danger"
+                    th:if="${p.aktif}">
                 <button type="submit" class="btn btn-sm btn-outline-danger" title="Nyahaktifkan" aria-label="Nyahaktifkan">
                   <i class="bi bi-person-slash"></i>
                 </button>

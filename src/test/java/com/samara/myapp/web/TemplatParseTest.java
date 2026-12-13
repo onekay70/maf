@@ -38,7 +38,8 @@ class TemplatParseTest {
                 "katalog/list", "katalog/form", "post/list", "post/form",
                 "jejak-audit/list", "log-emel/list", "komunikasi/templat-list", "komunikasi/templat-form",
                 "komunikasi/hantar", "sokongan/index", "tetapan/index", "penjana/index", "admin/api-docs",
-                "dashboard", "dokumentasi/index", "carian/index", "layout/public", "public/home");
+                "dashboard", "dokumentasi/index", "carian/index", "layout/public", "public/home",
+                "error/ralat");
         for (String t : templat) {
             String nama = t + ".html";
             TemplateData data = new TemplateData(nama, null, null, TemplateMode.HTML, null);

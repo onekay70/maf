@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
-<head><title th:text="${form.id == null} ? 'Tambah Katalog' : 'Edit Katalog'">Borang</title></head>
+<head><title th:text="${form.id == null} ? 'Tambah Katalog' : 'Kemaskini Katalog'">Borang</title></head>
 <body>
 <section>
-  <div th:replace="~{fragments/page :: header(${form.id == null ? 'Tambah Katalog' : 'Edit Katalog'}, 'Katalog')}"></div>
+  <div th:replace="~{fragments/page :: header(${form.id == null ? 'Tambah Katalog' : 'Kemaskini Katalog'}, 'Katalog')}"></div>
   <div class="card">
     <form th:action="@{${base}}" th:object="${form}" method="post" enctype="multipart/form-data" novalidate>
       <div class="card-body">
@@ -12,17 +12,17 @@
         </div>
         <input type="hidden" th:field="*{id}">
         <div class="mb-3">
-          <label class="form-label">Tajuk</label>
+          <label class="form-label" for="tajuk">Tajuk</label>
           <input type="text" th:field="*{tajuk}" class="form-control" th:errorclass="is-invalid">
           <div class="invalid-feedback" th:errors="*{tajuk}"></div>
         </div>
         <div class="mb-3">
-          <label class="form-label">Keterangan</label>
+          <label class="form-label" for="keterangan">Keterangan</label>
           <textarea th:field="*{keterangan}" rows="3" class="form-control" th:errorclass="is-invalid"></textarea>
           <div class="invalid-feedback" th:errors="*{keterangan}"></div>
         </div>
         <div class="mb-3">
-          <label class="form-label">Kategori <small class="text-muted">(cth: Alam, Bangunan)</small></label>
+          <label class="form-label" for="kategori">Kategori <small class="text-muted">(cth: Alam, Bangunan)</small></label>
           <input type="text" th:field="*{kategori}" class="form-control" th:errorclass="is-invalid">
           <div class="invalid-feedback" th:errors="*{kategori}"></div>
         </div>
@@ -44,7 +44,7 @@
           <label class="form-check-label" th:for="${#ids.prev('buangImej')}">Buang gambar semasa</label>
         </div>
         <div class="mb-3">
-          <label class="form-label">Turutan</label>
+          <label class="form-label" for="turutan">Turutan</label>
           <input type="number" th:field="*{turutan}" class="form-control" th:errorclass="is-invalid">
           <div class="invalid-feedback" th:errors="*{turutan}"></div>
         </div>

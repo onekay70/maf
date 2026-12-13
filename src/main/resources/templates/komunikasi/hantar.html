@@ -20,7 +20,7 @@
           <div class="card-header"><h5 class="card-title mb-0">1. Mesej</h5></div>
           <div class="card-body">
             <div class="mb-3">
-              <label class="form-label">Guna templat <small class="text-muted">(pilihan; boleh disunting selepas dipilih)</small></label>
+              <label class="form-label" for="kodTemplat">Guna templat <small class="text-muted">(pilihan; boleh disunting selepas dipilih)</small></label>
               <select th:field="*{kodTemplat}" id="pilihTemplat" class="form-select">
                 <option value="">-- Tiada templat (tulis sendiri) --</option>
                 <option th:each="t : ${templatList}" th:value="${t.kod}" th:text="${t.nama}"
@@ -28,19 +28,19 @@
               </select>
             </div>
             <div class="mb-3">
-              <label class="form-label">Subjek</label>
+              <label class="form-label" for="subjek">Subjek</label>
               <input type="text" th:field="*{subjek}" class="form-control" th:errorclass="is-invalid">
               <div class="invalid-feedback" th:errors="*{subjek}"></div>
             </div>
             <div class="mb-3">
-              <label class="form-label">Format</label>
+              <label class="form-label" for="format">Format</label>
               <select th:field="*{format}" class="form-select" style="max-width:260px">
                 <option value="TEKS">TEKS</option>
                 <option value="HTML">HTML</option>
               </select>
             </div>
             <div class="mb-2">
-              <label class="form-label">Kandungan</label>
+              <label class="form-label" for="kandungan">Kandungan</label>
               <textarea th:field="*{kandungan}" rows="12" class="form-control" th:errorclass="is-invalid"></textarea>
               <div class="invalid-feedback" th:errors="*{kandungan}"></div>
             </div>
@@ -58,7 +58,7 @@
           <div class="card-header"><h5 class="card-title mb-0">2. Penerima</h5></div>
           <div class="card-body">
             <div class="mb-3">
-              <label class="form-label">Semua pengguna aktif dalam peranan</label>
+              <label class="form-label" for="idPeranan">Semua pengguna aktif dalam peranan</label>
               <select th:field="*{idPeranan}" class="form-select">
                 <option value="">-- Tiada --</option>
                 <option th:each="r : ${perananList}" th:value="${r.id}" th:text="${r.kod + ' - ' + r.keterangan}">Peranan</option>
@@ -75,7 +75,7 @@
               <div class="form-text"><span id="bilPengguna">0</span> dipilih</div>
             </div>
             <div class="mb-3">
-              <label class="form-label">Alamat emel lain <small class="text-muted">(asing dengan koma, ruang atau baris baru)</small></label>
+              <label class="form-label" for="alamatLain">Alamat emel lain <small class="text-muted">(asing dengan koma, ruang atau baris baru)</small></label>
               <textarea th:field="*{alamatLain}" rows="3" class="form-control" placeholder="cth: nama@contoh.com, lain@contoh.com"></textarea>
             </div>
             <div class="small text-secondary">

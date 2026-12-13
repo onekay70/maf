@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ms" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|${status} - MyApp|">Ralat - MyApp</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script>
+    document.documentElement.setAttribute('data-bs-theme', localStorage.getItem('theme') || 'dark');
+    document.documentElement.setAttribute('data-glass', localStorage.getItem('glass') || 'mid');
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    .kod-ralat { font-size: clamp(4rem, 14vw, 8rem); line-height: 1; font-weight: 800; letter-spacing: -.04em; }
+  </style>
+  <th:block th:replace="~{fragments/glass :: style}"></th:block>
+  <th:block th:replace="~{fragments/glass-level :: style}"></th:block>
+</head>
+<body>
+<main class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card text-center">
+        <div class="card-body p-5">
+          <p class="kod-ralat text-primary mb-2" th:text="${status}">404</p>
+          <h1 class="h3 mb-2" th:text="${tajuk}">Halaman tidak dijumpai</h1>
+          <p class="text-secondary mb-4" th:text="${mesej}">Pautan ini tidak wujud.</p>
+          <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a class="btn btn-primary" th:href="@{/dashboard}" th:if="${currentUser != null}">
+              <i class="bi bi-speedometer2 me-1"></i>Ke Dashboard
+            </a>
+            <a class="btn btn-primary" th:href="@{/}" th:unless="${currentUser != null}">
+              <i class="bi bi-house me-1"></i>Ke halaman utama
+            </a>
+            <a class="btn btn-outline-secondary" th:href="@{/login}" th:unless="${currentUser != null}">Log masuk</a>
+            <button type="button" class="btn btn-outline-secondary" onclick="history.back()">Kembali</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

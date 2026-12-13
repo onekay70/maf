@@ -17,21 +17,21 @@
           </div>
           <form th:action="@{/wajib-tukar-kata-laluan}" th:object="${form}" method="post">
             <div class="mb-3">
-              <label class="form-label">Kata laluan semasa</label>
+              <label class="form-label" for="kataLaluanSemasa">Kata laluan semasa</label>
               <input type="password" th:field="*{kataLaluanSemasa}" class="form-control"
                      th:classappend="${#fields.hasErrors('kataLaluanSemasa')} ? 'is-invalid'" required autofocus>
               <div class="invalid-feedback" th:if="${#fields.hasErrors('kataLaluanSemasa')}"
                    th:errors="*{kataLaluanSemasa}">ralat</div>
             </div>
             <div class="mb-3">
-              <label class="form-label">Kata laluan baharu</label>
+              <label class="form-label" for="kataLaluanBaharu">Kata laluan baharu</label>
               <input type="password" th:field="*{kataLaluanBaharu}" class="form-control"
                      th:classappend="${#fields.hasErrors('kataLaluanBaharu')} ? 'is-invalid'" required>
               <div class="invalid-feedback" th:if="${#fields.hasErrors('kataLaluanBaharu')}"
                    th:errors="*{kataLaluanBaharu}">ralat</div>
             </div>
             <div class="mb-3">
-              <label class="form-label">Sahkan kata laluan baharu</label>
+              <label class="form-label" for="sahihKataLaluanBaharu">Sahkan kata laluan baharu</label>
               <input type="password" th:field="*{sahihKataLaluanBaharu}" class="form-control"
                      th:classappend="${#fields.hasErrors('sahihKataLaluanBaharu')} ? 'is-invalid'" required>
               <div class="invalid-feedback" th:if="${#fields.hasErrors('sahihKataLaluanBaharu')}"

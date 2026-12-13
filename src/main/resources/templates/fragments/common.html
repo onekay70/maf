@@ -1,14 +1,14 @@
 <div xmlns:th="http://www.thymeleaf.org">
 
   <th:block th:fragment="auditHead">
-    <th>ID Daftar</th><th>Tarikh Daftar</th><th>ID Kemaskini</th><th>Tarikh Kemaskini</th>
+    <th class="d-none d-xl-table-cell">ID Daftar</th><th class="d-none d-xl-table-cell">Tarikh Daftar</th><th class="d-none d-xl-table-cell">ID Kemaskini</th><th class="d-none d-xl-table-cell">Tarikh Kemaskini</th>
   </th:block>
 
   <th:block th:fragment="auditCells(e)">
-    <td th:text="${e.idDaftar}"></td>
-    <td class="text-nowrap" th:text="${#temporals.format(e.tarikhDaftar, 'dd/MM/yyyy HH:mm')}"></td>
-    <td th:text="${e.idKemaskini}"></td>
-    <td class="text-nowrap" th:text="${#temporals.format(e.tarikhKemaskini, 'dd/MM/yyyy HH:mm')}"></td>
+    <td class="d-none d-xl-table-cell" th:text="${e.idDaftar}"></td>
+    <td class="d-none d-xl-table-cell text-nowrap" th:text="${#temporals.format(e.tarikhDaftar, 'dd/MM/yyyy HH:mm')}"></td>
+    <td class="d-none d-xl-table-cell" th:text="${e.idKemaskini}"></td>
+    <td class="d-none d-xl-table-cell text-nowrap" th:text="${#temporals.format(e.tarikhKemaskini, 'dd/MM/yyyy HH:mm')}"></td>
   </th:block>
 
   <!-- Kepala kad senarai gaya AdminLTE: tajuk di kiri, carian + butang tambah di kanan -->
@@ -17,7 +17,7 @@
     <form method="get" th:action="@{${base}}" class="d-flex gap-2" role="search">
       <div class="input-group input-group-sm" style="min-width: 13rem">
         <span class="input-group-text"><i class="bi bi-search"></i></span>
-        <input type="search" name="q" th:value="${q}" class="form-control" placeholder="Cari...">
+        <input type="search" name="q" th:value="${q}" class="form-control" placeholder="Cari..." aria-label="Carian">
       </div>
       <button class="btn btn-sm btn-outline-primary" type="submit">Cari</button>
     </form>
@@ -29,42 +29,72 @@
   <form th:fragment="search(base, q)" method="get" th:action="@{${base}}" class="d-flex gap-2" role="search">
     <div class="input-group input-group-sm" style="min-width: 13rem">
       <span class="input-group-text"><i class="bi bi-search"></i></span>
-      <input type="search" name="q" th:value="${q}" class="form-control" placeholder="Cari...">
+      <input type="search" name="q" th:value="${q}" class="form-control" placeholder="Cari..." aria-label="Carian">
     </div>
     <button class="btn btn-sm btn-outline-primary" type="submit">Cari</button>
   </form>
 
   <td th:fragment="actions(base, id)" class="text-end text-nowrap">
     <a class="btn btn-sm btn-outline-secondary" th:href="@{${base} + '/' + ${id} + '/edit'}"
-       title="Edit" aria-label="Edit"><i class="bi bi-pencil-square"></i></a>
-    <form class="d-inline" method="post" th:action="@{${base} + '/' + ${id} + '/delete'}"
-          onsubmit="return confirm('Padam rekod ini?')">
+       title="Kemaskini" aria-label="Kemaskini"><i class="bi bi-pencil-square"></i></a>
+    <form class="d-inline form-padam" method="post" th:action="@{${base} + '/' + ${id} + '/delete'}">
       <button class="btn btn-sm btn-outline-danger" type="submit" title="Padam" aria-label="Padam">
         <i class="bi bi-trash"></i>
       </button>
     </form>
   </td>
 
-  <div th:fragment="pager(page, base, q)" class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <!-- Modal pengesahan padam/tindakan (digunakan oleh JS dalam layout/main) -->
+  <div th:fragment="padamModal" class="modal fade" id="modalPadam" tabindex="-1" aria-labelledby="modalPadamTajuk" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalPadamTajuk">Sahkan tindakan</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-1" id="modalPadamTeks">Padam rekod ini?</p>
+          <p class="text-secondary small mb-0" id="modalPadamButiran"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn btn-danger" id="modalPadamSahkan">Padam</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div th:fragment="pager(page, base, q)" class="d-flex flex-wrap justify-content-between align-items-center gap-2"
+       th:with="total=${page.totalPages}, cur=${page.number},
+                mula=${cur - 2 < 0 ? 0 : cur - 2}, tamat=${cur + 2 > total - 1 ? total - 1 : cur + 2}">
     <small class="text-secondary">
       Menunjukkan
       <span th:text="${page.empty ? 0 : page.number * page.size + 1}">1</span>&ndash;<span
             th:text="${page.empty ? 0 : page.number * page.size + page.numberOfElements}">0</span>
       daripada <span th:text="${page.totalElements}">0</span> rekod
     </small>
-    <nav th:if="${page.totalPages > 1}" aria-label="Navigasi halaman">
+    <nav th:if="${total > 1}" aria-label="Navigasi halaman">
       <ul class="pagination pagination-sm mb-0">
         <li class="page-item" th:classappend="${!page.hasPrevious()} ? 'disabled'">
-          <a class="page-link" th:href="@{${base}(q=${q}, page=${page.number - 1})}" aria-label="Sebelum">
+          <a class="page-link" th:href="${page.hasPrevious()} ? @{${base}(q=${q}, page=${cur - 1})} : '#'" aria-label="Sebelum">
             <i class="bi bi-chevron-left"></i>
           </a>
         </li>
-        <li class="page-item" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
-            th:classappend="${i == page.number} ? 'active'">
-          <a class="page-link" th:href="@{${base}(q=${q}, page=${i})}" th:text="${i + 1}">1</a>
+        <li class="page-item" th:if="${mula > 0}">
+          <a class="page-link" th:href="@{${base}(q=${q}, page=0)}">1</a>
+        </li>
+        <li class="page-item disabled" th:if="${mula > 1}" aria-hidden="true"><span class="page-link">&hellip;</span></li>
+        <li class="page-item" th:each="i : ${#numbers.sequence(mula, tamat)}"
+            th:classappend="${i == cur} ? 'active'">
+          <a class="page-link" th:href="@{${base}(q=${q}, page=${i})}" th:text="${i + 1}"
+             th:aria-current="${i == cur} ? 'page' : null">1</a>
+        </li>
+        <li class="page-item disabled" th:if="${tamat < total - 2}" aria-hidden="true"><span class="page-link">&hellip;</span></li>
+        <li class="page-item" th:if="${tamat < total - 1}">
+          <a class="page-link" th:href="@{${base}(q=${q}, page=${total - 1})}" th:text="${total}">1</a>
         </li>
         <li class="page-item" th:classappend="${!page.hasNext()} ? 'disabled'">
-          <a class="page-link" th:href="@{${base}(q=${q}, page=${page.number + 1})}" aria-label="Seterusnya">
+          <a class="page-link" th:href="${page.hasNext()} ? @{${base}(q=${q}, page=${cur + 1})} : '#'" aria-label="Seterusnya">
             <i class="bi bi-chevron-right"></i>
           </a>
         </li>

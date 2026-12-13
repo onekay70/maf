@@ -30,7 +30,7 @@
               <tr>
                 <th>ID</th><th>Kod</th><th>Keterangan</th>
                 <th th:if="${jenis.berinduk}" th:text="${jenis.indukJenis.label}">Induk</th>
-                <th>Turutan</th><th>Flag Aktif</th>
+                <th>Turutan</th><th>Aktif</th>
                 <th:block th:replace="~{fragments/common :: auditHead}"></th:block><th class="text-end">Tindakan</th>
               </tr>
             </thead>

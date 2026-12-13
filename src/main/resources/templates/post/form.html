@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
-<head><title th:text="${form.id == null} ? 'Tambah Post' : 'Edit Post'">Borang</title></head>
+<head><title th:text="${form.id == null} ? 'Tambah Post' : 'Kemaskini Post'">Borang</title></head>
 <body>
 <section>
-  <div th:replace="~{fragments/page :: header(${form.id == null ? 'Tambah Post' : 'Edit Post'}, 'Post')}"></div>
+  <div th:replace="~{fragments/page :: header(${form.id == null ? 'Tambah Post' : 'Kemaskini Post'}, 'Post')}"></div>
   <div class="card">
     <form th:action="@{${base}}" th:object="${form}" method="post" enctype="multipart/form-data" novalidate>
       <div class="card-body">
@@ -12,22 +12,22 @@
         </div>
         <input type="hidden" th:field="*{id}">
         <div class="mb-3">
-          <label class="form-label">Tajuk</label>
+          <label class="form-label" for="tajuk">Tajuk</label>
           <input type="text" th:field="*{tajuk}" class="form-control" th:errorclass="is-invalid">
           <div class="invalid-feedback" th:errors="*{tajuk}"></div>
         </div>
         <div class="mb-3">
-          <label class="form-label">Slug <small class="text-muted">(kosongkan untuk dijana daripada tajuk)</small></label>
+          <label class="form-label" for="slug">Slug <small class="text-muted">(kosongkan untuk dijana daripada tajuk)</small></label>
           <input type="text" th:field="*{slug}" class="form-control" th:errorclass="is-invalid">
           <div class="invalid-feedback" th:errors="*{slug}"></div>
         </div>
         <div class="mb-3">
-          <label class="form-label">Ringkasan</label>
+          <label class="form-label" for="ringkasan">Ringkasan</label>
           <textarea th:field="*{ringkasan}" rows="3" class="form-control" th:errorclass="is-invalid"></textarea>
           <div class="invalid-feedback" th:errors="*{ringkasan}"></div>
         </div>
         <div class="mb-3">
-          <label class="form-label">Kandungan <small class="text-muted">(asingkan perenggan dengan baris kosong)</small></label>
+          <label class="form-label" for="kandungan">Kandungan <small class="text-muted">(asingkan perenggan dengan baris kosong)</small></label>
           <textarea th:field="*{kandungan}" rows="10" class="form-control" th:errorclass="is-invalid"></textarea>
           <div class="invalid-feedback" th:errors="*{kandungan}"></div>
         </div>
@@ -49,12 +49,12 @@
           <label class="form-check-label" th:for="${#ids.prev('buangImej')}">Buang gambar semasa</label>
         </div>
         <div class="mb-3">
-          <label class="form-label">Penulis</label>
+          <label class="form-label" for="penulis">Penulis</label>
           <input type="text" th:field="*{penulis}" class="form-control" th:errorclass="is-invalid">
           <div class="invalid-feedback" th:errors="*{penulis}"></div>
         </div>
         <div class="mb-3">
-          <label class="form-label">Tarikh terbit</label>
+          <label class="form-label" for="tarikhTerbit">Tarikh terbit</label>
           <input type="date" th:field="*{tarikhTerbit}" class="form-control" th:errorclass="is-invalid">
           <div class="invalid-feedback" th:errors="*{tarikhTerbit}"></div>
         </div>

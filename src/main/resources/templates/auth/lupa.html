@@ -16,8 +16,8 @@
           <div th:if="${err}" class="alert alert-danger" th:text="${err}"></div>
           <form th:action="@{/lupa-kata-laluan}" method="post">
             <div class="mb-3">
-              <label class="form-label">No. Pengenalan atau Emel</label>
-              <input type="text" name="id" class="form-control" required autofocus>
+              <label class="form-label" for="id">No. Pengenalan atau Emel</label>
+<input type="text" name="id" class="form-control" required autofocus>
             </div>
           <div th:replace="~{fragments/captcha :: widget}"></div>
             <button type="submit" class="btn btn-primary w-100">Hantar pautan</button>

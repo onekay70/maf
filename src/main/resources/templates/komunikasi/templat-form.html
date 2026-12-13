@@ -1,31 +1,31 @@
 <!DOCTYPE html>
 <html th:replace="~{layout/main :: layout(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
-<head><title th:text="${form.id == null} ? 'Tambah Templat Emel' : 'Edit Templat Emel'">Templat</title></head>
+<head><title th:text="${form.id == null} ? 'Tambah Templat Emel' : 'Kemaskini Templat Emel'">Templat</title></head>
 <body>
 <section>
-  <div th:replace="~{fragments/page :: header(${form.id == null ? 'Tambah Templat Emel' : 'Edit Templat Emel'}, 'Templat Emel')}"></div>
+  <div th:replace="~{fragments/page :: header(${form.id == null ? 'Tambah Templat Emel' : 'Kemaskini Templat Emel'}, 'Templat Emel')}"></div>
   <div class="card">
     <form th:action="@{${base}}" th:object="${form}" method="post" novalidate>
       <div class="card-body">
         <input type="hidden" th:field="*{id}">
         <div class="row g-3">
           <div class="col-md-4">
-            <label class="form-label">Kod</label>
+            <label class="form-label" for="kod">Kod</label>
             <input type="text" th:field="*{kod}" class="form-control" th:errorclass="is-invalid" placeholder="CTH: PENGUMUMAN_RAYA">
             <div class="invalid-feedback" th:errors="*{kod}"></div>
           </div>
           <div class="col-md-8">
-            <label class="form-label">Nama templat</label>
+            <label class="form-label" for="nama">Nama templat</label>
             <input type="text" th:field="*{nama}" class="form-control" th:errorclass="is-invalid">
             <div class="invalid-feedback" th:errors="*{nama}"></div>
           </div>
           <div class="col-12">
-            <label class="form-label">Subjek</label>
+            <label class="form-label" for="subjek">Subjek</label>
             <input type="text" th:field="*{subjek}" class="form-control" th:errorclass="is-invalid">
             <div class="invalid-feedback" th:errors="*{subjek}"></div>
           </div>
           <div class="col-md-3">
-            <label class="form-label">Format</label>
+            <label class="form-label" for="format">Format</label>
             <select th:field="*{format}" class="form-select" th:errorclass="is-invalid">
               <option value="TEKS">TEKS (baris baru dikekalkan)</option>
               <option value="HTML">HTML</option>
@@ -33,7 +33,7 @@
             <div class="invalid-feedback" th:errors="*{format}"></div>
           </div>
           <div class="col-12">
-            <label class="form-label">Kandungan</label>
+            <label class="form-label" for="kandungan">Kandungan</label>
             <textarea th:field="*{kandungan}" rows="12" class="form-control" th:errorclass="is-invalid"></textarea>
             <div class="invalid-feedback" th:errors="*{kandungan}"></div>
             <div class="form-text">

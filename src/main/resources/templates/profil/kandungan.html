@@ -69,7 +69,7 @@
                   </div>
                   <div class="col-md-6">
                     <label class="form-label" for="telefon">Telefon</label>
-                    <input type="text" id="telefon" th:field="*{telefon}" class="form-control" th:errorclass="is-invalid">
+                    <input type="tel" inputmode="tel" id="telefon" th:field="*{telefon}" class="form-control" th:errorclass="is-invalid">
                     <div class="invalid-feedback" th:errors="*{telefon}"></div>
                   </div>
                   <div class="col-12">
