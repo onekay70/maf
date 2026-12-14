@@ -192,6 +192,9 @@ jobs:
           APP_IMAGE: myapp:ci
           APP_PORT: 18084
           APP_BASE_URL: http://127.0.0.1:18084
+          # DB baharu sentiasa ada akaun demo berkata laluan lalai. Guard prod
+          # akan menghentikan aplikasi; "warn" cukup untuk ujian compose ini.
+          APP_PRODGUARD_MODE: warn
         run: |
           docker compose -f docker-compose.prod.yml up -d
           for i in $(seq 1 40); do
