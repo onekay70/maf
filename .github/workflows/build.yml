@@ -139,3 +139,37 @@ jobs:
       - name: Log aplikasi jika gagal
         if: failure()
         run: tail -200 app.log
+
+  # Sahkan Dockerfile dan compose produksi pada setiap push dan pull request.
+  # Docker tiada pada mesin pembangun, jadi CI tempat ujian binaan imej.
+  # Nilai rahsia di bawah hanya untuk semakan; bukan rahsia sebenar.
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: kata-laluan-db-untuk-ci
+      JWT_SECRET: ujian-ci-rahsia-minimum-32-aksara-123456
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Semak fail compose
+        run: |
+          docker compose -f docker-compose.prod.yml config > compose-terbaca.yml
+          test -s compose-terbaca.yml
+          grep -q 'myapp-prod-app' compose-terbaca.yml
+          grep -q 'myapp-prod-postgres' compose-terbaca.yml
+          grep -q 'pgdata-prod' compose-terbaca.yml
+          grep -q 'uploads-prod' compose-terbaca.yml
+          echo "Compose sah: 2 servis, 2 volum"
+      - name: Bina imej dari Dockerfile
+        run: docker build -t myapp:ci .
+      - name: Semak isi imej
+        run: |
+          # JAR ada, folder muat naik ada, dan pengguna bukan root.
+          docker run --rm --entrypoint sh myapp:ci -c '
+            test -f /app/app.jar || exit 1
+            test -d /app/uploads || exit 1
+            uid=$(id -u)
+            test "$uid" -ne 0 || exit 1
+            echo "Pengguna: $(id -un) (uid $uid)"
+          '
+          echo "Saiz imej: $(docker image inspect -f '{{.Size}}' myapp:ci) bait"
