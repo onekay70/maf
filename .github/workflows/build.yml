@@ -184,3 +184,29 @@ jobs:
             echo "Pengguna: $(id -un) (uid $uid)"
           '
           echo "Saiz imej: $(docker image inspect -f '{{.Size}}' myapp:ci) bait"
+      # Uji compose betul-betul hidup: PostgreSQL + app dari imej yang sama,
+      # tunggu /actuator/health jadi UP, kemudian tutup. APP_IMAGE=myapp:ci
+      # bermakna compose guna imej yang baru dibina, bukan bina semula.
+      - name: Hidupkan compose dan tunggu health
+        env:
+          APP_IMAGE: myapp:ci
+          APP_PORT: 18084
+          APP_BASE_URL: http://127.0.0.1:18084
+        run: |
+          docker compose -f docker-compose.prod.yml up -d
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:18084/actuator/health \
+                | grep -q '"status":"UP"'; then
+              echo "Health UP selepas $i cubaan"
+              docker compose -f docker-compose.prod.yml ps
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Health tidak menjadi UP" >&2
+          docker compose -f docker-compose.prod.yml ps >&2
+          docker compose -f docker-compose.prod.yml logs --no-color >&2
+          exit 1
+      - name: Hentikan compose
+        if: always()
+        run: docker compose -f docker-compose.prod.yml down -v
