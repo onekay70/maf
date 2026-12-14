@@ -160,8 +160,19 @@ jobs:
           grep -q 'pgdata-prod' compose-terbaca.yml
           grep -q 'uploads-prod' compose-terbaca.yml
           echo "Compose sah: 2 servis, 2 volum"
+      # buildx + cache GHA: lapisan Maven (muat turun kebergantungan) kekal
+      # antara larian, jadi binaan berulang tidak muat turun semula.
+      - name: Sediakan buildx
+        uses: docker/setup-buildx-action@v3
       - name: Bina imej dari Dockerfile
-        run: docker build -t myapp:ci .
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          tags: myapp:ci
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
       - name: Semak isi imej
         run: |
           # JAR ada, folder muat naik ada, dan pengguna bukan root.
