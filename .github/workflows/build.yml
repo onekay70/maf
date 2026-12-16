@@ -140,6 +140,123 @@ jobs:
         if: failure()
         run: tail -200 app.log
 
+  # Sahkan sandaran boleh dipulihkan. DB sumber diisi melalui Flyway, dump
+  # dengan pg_dump -Fc, restore ke PostgreSQL sementara, kemudian aplikasi
+  # dimulakan pada DB yang dipulihkan (ddl-auto=validate mesti lulus).
+  pulih:
+    runs-on: ubuntu-latest
+    env:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_USER: myapp
+      DB_PASSWORD: myapp
+      JWT_SECRET: ujian-ci-rahsia-minimum-32-aksara-123456
+      APP_CAPTCHA_ENABLED: 'false'
+      APP_MFA_ENABLED: 'false'
+      APP_MAIL_ENABLED: 'false'
+      APP_PEMBERSIHAN_ENABLED: 'false'
+      PGPASSWORD: myapp
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Bina JAR
+        run: ./mvnw -B -DskipTests package
+      - name: Mulakan PostgreSQL sumber dan sasaran
+        run: |
+          docker run -d --name pg-sumber -p 5432:5432 \
+            -e POSTGRES_DB=myapp -e POSTGRES_USER=myapp -e POSTGRES_PASSWORD=myapp \
+            postgres:17
+          docker run -d --name pg-pulih -p 5433:5432 \
+            -e POSTGRES_DB=postgres -e POSTGRES_USER=myapp -e POSTGRES_PASSWORD=myapp \
+            postgres:17
+          for nama in pg-sumber pg-pulih; do
+            for i in $(seq 1 30); do
+              if docker exec "$nama" pg_isready -U myapp -d postgres > /dev/null 2>&1; then
+                echo "$nama sedia selepas $i cubaan"
+                break
+              fi
+              sleep 2
+            done
+            docker exec "$nama" pg_isready -U myapp -d postgres
+          done
+      - name: Isi DB sumber melalui Flyway
+        run: |
+          export DB_URL=jdbc:postgresql://127.0.0.1:5432/myapp
+          nohup java -jar target/myapp-*.jar > app-sumber.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8084/actuator/health > /dev/null; then
+              echo "Aplikasi sumber UP selepas $i cubaan"
+              break
+            fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8084/actuator/health > /dev/null
+          pkill -f 'java -jar target/myapp' || true
+          for i in $(seq 1 20); do
+            pgrep -f 'java -jar target/myapp' > /dev/null || break
+            sleep 1
+          done
+      - name: Sandarkan DB sumber (pg_dump -Fc)
+        run: |
+          docker run --rm --network host -e PGPASSWORD="$PGPASSWORD" postgres:17 \
+            pg_dump -h 127.0.0.1 -p 5432 -U myapp -d myapp -Fc > sandaran.dump
+          test -s sandaran.dump
+          echo "Saiz dump: $(wc -c < sandaran.dump) bait"
+          docker run --rm --network host -e PGPASSWORD="$PGPASSWORD" \
+            -v "$PWD:/sandaran" postgres:17 \
+            pg_restore --list /sandaran/sandaran.dump | sed -n '1,10p'
+      - name: Pulihkan ke DB sementara
+        run: |
+          docker run --rm --network host -e PGPASSWORD="$PGPASSWORD" postgres:17 \
+            createdb -h 127.0.0.1 -p 5433 -U myapp myapp_restore
+          docker run --rm --network host -e PGPASSWORD="$PGPASSWORD" \
+            -v "$PWD:/sandaran" postgres:17 \
+            pg_restore -h 127.0.0.1 -p 5433 -U myapp -d myapp_restore \
+            --clean --if-exists --exit-on-error /sandaran/sandaran.dump
+      - name: Semak data selepas restore
+        run: |
+          semak() {
+            docker run --rm --network host -e PGPASSWORD="$PGPASSWORD" postgres:17 \
+              psql -h 127.0.0.1 -p 5433 -U myapp -d myapp_restore -Atc "$1"
+          }
+          pengguna=$(semak "select count(*) from pengguna")
+          test "$pengguna" -ge 2
+          echo "Pengguna: $pengguna"
+          gagal=$(semak "select count(*) from flyway_schema_history where success is not true")
+          test "$gagal" -eq 0
+          migrasi=$(semak "select count(*) from flyway_schema_history")
+          echo "Migrasi Flyway berjaya: $migrasi"
+      - name: Mula aplikasi pada DB yang dipulihkan
+        run: |
+          export DB_URL=jdbc:postgresql://127.0.0.1:5433/myapp_restore
+          nohup java -jar target/myapp-*.jar > app-pulih.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8084/actuator/health \
+                | grep -q '"status":"UP"'; then
+              echo "Aplikasi UP pada DB dipulihkan selepas $i cubaan"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Aplikasi gagal pada DB dipulihkan" >&2
+          tail -100 app-pulih.log >&2
+          exit 1
+      - name: Log jika gagal
+        if: failure()
+        run: |
+          tail -100 app-sumber.log 2>/dev/null || true
+          tail -100 app-pulih.log 2>/dev/null || true
+      - name: Bersihkan
+        if: always()
+        run: |
+          pkill -f 'java -jar target/myapp' || true
+          docker rm -f pg-sumber pg-pulih || true
+          rm -f sandaran.dump
+
   # Sahkan Dockerfile dan compose produksi pada setiap push dan pull request.
   # Docker tiada pada mesin pembangun, jadi CI tempat ujian binaan imej.
   # Nilai rahsia di bawah hanya untuk semakan; bukan rahsia sebenar.

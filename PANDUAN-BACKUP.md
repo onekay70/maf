@@ -79,6 +79,7 @@ psql -h 127.0.0.1 -U myapp -d postgres -c "ALTER DATABASE myapp_restore RENAME T
 - Simpan satu salinan di luar pelayan (mesin lain atau storan awan).
 - Sulitkan sandaran. Ia mengandungi data pengguna dan hash kata laluan.
 - Uji restore setiap bulan. Rekod tarikh dan keputusan ujian.
+- CI menjalankan semakan restore ini pada setiap push (kerja `pulih` dalam `.github/workflows/build.yml`).
 - Padam sandaran lama mengikut jadual. Jangan simpan tanpa had.
 - Jangan simpan sandaran dalam repositori git.
 
