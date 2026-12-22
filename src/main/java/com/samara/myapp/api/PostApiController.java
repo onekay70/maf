@@ -104,7 +104,12 @@ public class PostApiController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ex.getMessage());
         }
         e.setImejUrl(url);
-        repo.save(e);
+        try {
+            repo.save(e);
+        } catch (RuntimeException ex) {
+            imej.padam(url);
+            throw ex;
+        }
         imej.padam(lama);
         return res(e);
     }

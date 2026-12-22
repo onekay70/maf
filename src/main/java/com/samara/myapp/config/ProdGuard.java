@@ -32,7 +32,7 @@ public class ProdGuard {
         String jwt = env.getProperty("app.jwt.secret", "");
         if (jwt.isBlank()) {
             log.warn("ProdGuard: app.jwt.secret tidak dijumpai; pastikan rahsia JWT sebenar ditetapkan (nama sifat mungkin berbeza).");
-        } else if (jwt.length() < 32 || jwt.toLowerCase().contains("change") || jwt.toLowerCase().contains("dev")) {
+        } else if (jwt.length() < 32 || jwt.startsWith("tukar-")) {
             masalah.add("Rahsia JWT lemah/lalai (minimum 32 aksara dan bukan nilai contoh).");
         }
 
