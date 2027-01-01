@@ -9,6 +9,6 @@
     "ujian-mobil": "node ujian-mobil.mjs"
   },
   "dependencies": {
-    "playwright-core": "^1.58.0"
+    "playwright-core": "^1.66.1"
   }
 }
